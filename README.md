@@ -72,7 +72,7 @@ Ordre à respecter. Chaque script peut être relancé sans risque. **Après tout
 **Pages légales** : `sources/src/legal.tsx` (mentions légales, confidentialité, conditions). Compléter l’objet `EDITOR` en haut du fichier (responsables, statut, adresse, directeur de la publication) avant de publier sur le site officiel.
 
 - **Photos** : enregistrées dans le stockage Supabase (bucket `photos/<id du commerce>/…`). Les anciennes photos enregistrées en texte sont déplacées automatiquement la première fois que le commerçant, un gérant ou un admin ouvre le site.
-- **Mises à jour en direct** (28/11/2026) : tous les visiteurs, connectés ou non, reçoivent les changements sans rafraîchir.
+- **Mises à jour en direct** (28/11/2026, en ligne sur le site officiel) : tous les visiteurs, connectés ou non, reçoivent les changements sans rafraîchir.
   - Données (commerces, produits, prix, stocks, avis, stand-by, catégories) : Supabase Realtime prévient la page, qui recharge les lignes modifiées en moins de 2 secondes (`src/store.tsx`, canal « arrivage-live »). Une alerte ou un abonnement qui correspond à un nouveau produit s'affiche aussitôt.
   - Filet de sécurité si le direct ne passe pas : lignes modifiées toutes les 30 s (sinon toutes les 1 à 2 min), au retour sur l'onglet, et catalogue complet toutes les 15 min.
   - Nouvelle version du site : `build.sh` met un numéro de version (`<meta name="build">`). La page le compare à celui du serveur toutes les 2 min et se recharge d'elle-même au prochain changement de page ou au retour sur l'onglet (`src/update.ts`).
