@@ -45,6 +45,10 @@ export function AdminSearch() {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [route]);
   const [sel, setSel] = useState(0);
+  // Texte d'aide : les exemples défilent à tour de rôle, pour rester lisibles en entier même sur un petit téléphone
+  const HINTS = ["Rechercher un commerce…", "Rechercher un compte…", "Rechercher une publication…"];
+  const [hint, setHint] = useState(0);
+  useEffect(() => { if (q || open) return; const t = setInterval(() => setHint((i) => (i + 1) % HINTS.length), 2500); return () => clearInterval(t); }, [q, open]);
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -81,7 +85,7 @@ export function AdminSearch() {
     <div className="asearch" ref={box}>
       <div className="search">
         <Search size={18} className="search-ico" />
-        <input ref={input} id="admin-q" value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={onKey} placeholder="Rechercher un commerce, un compte, une publication" aria-label="Recherche globale" autoComplete="off" />
+        <input ref={input} id="admin-q" value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={onKey} placeholder={HINTS[hint]} aria-label="Recherche globale" autoComplete="off" />
         {q ? <button className="search-clear" onClick={() => { setQ(""); input.current?.focus(); }} aria-label="Effacer"><X size={14} /></button> : <kbd className="asearch-kbd hide-md">Ctrl K</kbd>}
         {open && q.trim().length >= 2 && (
           <div className="sugg" role="listbox">

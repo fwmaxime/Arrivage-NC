@@ -50,7 +50,7 @@ function SpaceBar({ mode, setMode, go, route }: any) {
   return (
     <div className="demobar">
       <div className="demobar-in">
-        <span className="demobar-l"><span className="live-dot" /> {s.me.displayName}</span>
+        <span className="demobar-l"><span className="live-dot" /> <span className="demobar-name">{s.me.displayName}</span></span>
         <div className="mode-switch" role="tablist" aria-label="Espace">
           {opts.map((o) => (
             <button key={o.v} role="tab" aria-selected={mode === o.v} className={cx(mode === o.v && "is-on")} onClick={() => setMode(o.v)}><span className="hide-xs">{o.l}</span><span className="show-xs">{o.s}</span></button>
@@ -109,10 +109,10 @@ function ConsumerShell({ route, go }: any) {
       <header className="chead">
         <div className="chead-in">
           <button className="logo-btn" onClick={() => go("home")} aria-label="Accueil ARRIVAGE"><Logo size={24} /></button>
-          <div className={cx("chead-search hide-md", route.name === "home" && "is-home")}>{route.name !== "home" && <SearchBox initial={route.name === "explore" ? route.params?.q || "" : ""} />}</div>
+          <div className={cx("chead-search hide-md", route.name === "home" && "is-home")}>{route.name !== "home" && route.name !== "explore" && <SearchBox initial="" />}</div>
           <nav className="cnav hide-md">{links.slice(1).map((x) => <button key={x.n} className={cx(isActive(x.n) && "is-on")} onClick={() => go(x.n, {})}>{x.l}</button>)}</nav>
           <div className="chead-r">
-            <button className="locbtn" onClick={() => setLoc(true)}><MapPin size={15} /><span>{s.profile.commune || "Tout le territoire"}</span><ChevronDown size={14} className="hide-xs" /></button>
+            <button className="locbtn" onClick={() => setLoc(true)}><MapPin size={15} /><span>{s.profile.commune || "Toute la Calédonie"}</span><ChevronDown size={14} className="hide-xs" /></button>
             {hasRes && <div className="bell-wrap show-md"><IconBtn icon={ShoppingBag} label="Mes réservations" active={route.name === "orders"} onClick={() => go("orders")} />{resActive > 0 && <span className="badge">{resActive}</span>}</div>}
             <div className="bell-wrap"><IconBtn icon={Bell} label="Notifications" onClick={() => setNotif(true)} />{unread > 0 && <span className="badge">{unread}</span>}</div>
             {s.me ? <IconBtn icon={User} label="Mon compte" className="hide-md" active={route.name === "profile"} onClick={() => go("profile")} /> : <button className="btn btn-primary btn-sm chead-login" onClick={() => openAuth()}><User size={15} /><span className="hide-xs">Se connecter</span></button>}
@@ -164,20 +164,19 @@ function MerchantShellIn({ route, go }: any) {
   const resNew = s.reservations.filter((r) => r.merchantId === me.id && r.merchantUnread).length;
   const modUnread = s.reports.filter((r) => r.merchantUnread && s.products.find((p) => p.id === r.productId)?.merchantId === me.id).length;
   const items: any[] = [
-    { n: "dashboard", l: "Tableau de bord", s: "Accueil", i: LayoutDashboard },
+    { n: "dashboard", l: "Accueil", s: "Accueil", i: LayoutDashboard },
     { n: "posts", l: "Publications", s: "Publications", i: Package },
-    { n: "publish", l: "Publier un arrivage", s: "Publier", i: Plus, cta: true },
-    { n: "import", l: "Import Excel", s: "Import", i: FileSpreadsheet, lock: !plan.can.bulkImport },
-    { n: "demand", l: "Demande locale", s: "Demande", i: Target, lock: !plan.can.demand },
-    { n: "wanted", l: "Produits recherchés", s: "Recherchés", i: PackageSearch },
+    { n: "publish", l: "Publier", s: "Publier", i: Plus, cta: true },
+    { n: "import", l: "Import", s: "Import", i: FileSpreadsheet, lock: !plan.can.bulkImport },
+    { n: "demand", l: "Demande", s: "Demande", i: Target, lock: !plan.can.demand },
+    { n: "wanted", l: "Recherchés", s: "Recherchés", i: PackageSearch },
     // Réservations supprimées le 27/11/2026 : l'entrée ne reste que pour consulter d'anciennes réservations
-    ...(s.reservations.some((r) => r.merchantId === me.id) ? [{ n: "reservations", l: "Anciennes réservations", s: "Réservations", i: ShoppingBag, badge: resNew }] : []),
-    { n: "reviews", l: "Avis clients", s: "Avis", i: Star },
+    ...(s.reservations.some((r) => r.merchantId === me.id) ? [{ n: "reservations", l: "Réservations", s: "Réservations", i: ShoppingBag, badge: resNew }] : []),
+    { n: "reviews", l: "Avis", s: "Avis", i: Star },
     { n: "moderation", l: "Modération", s: "Modération", i: ShieldCheck, badge: modUnread },
         { n: "plans", l: "Forfaits", s: "Forfaits", i: Crown },
     { n: "team", l: "Équipe", s: "Équipe", i: UsersIco, lock: !plan.can.team },
-    { n: "shop", l: "Ma fiche", s: "Fiche", i: Settings },
-    { n: "theme", l: "Personnalisation", s: "Thème", i: Palette },
+    { n: "shop", l: "Ma fiche", s: "Ma fiche", i: Settings },
   ].filter((x) => !acting || ROUTE_PERM[x.n] == null || roleCan(acting.role, ROUTE_PERM[x.n]!));
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [route.name]);
@@ -234,8 +233,8 @@ function MerchantShellIn({ route, go }: any) {
 const ME_PAGES = ["me", "alerts", "favorites", "profile", "orders"];
 const BN_MAIN = ["dashboard", "posts", "publish", "demand"];
 const ADMIN_MAIN = ["overview", "merchants", "reports", "reviews"];
-const MERCHANT_GROUPS: [string, string[]][] = [["Ma boutique", ["shop", "reviews", "theme"]], ["Clients", ["wanted", "moderation", "reservations", "import"]], ["Compte", ["plans", "team"]]];
-const ADMIN_GROUPS: [string, string[]][] = [["Plateforme", ["users", "posts", "categories", "wanted"]], ["Outils", ["finance", "theme"]]];
+const MERCHANT_GROUPS: [string, string[]][] = [["Ma boutique", ["shop", "import", "reviews"]], ["Clients", ["wanted", "moderation", "reservations"]], ["Compte", ["plans", "team"]]];
+const ADMIN_GROUPS: [string, string[]][] = [["Plateforme", ["users", "posts", "categories", "wanted"]], ["Outils", ["finance"]]];
 function groupItems(items: any[], groups: [string, string[]][]) {
   return groups.map(([title, names]) => ({ title, items: names.map((n) => items.find((x) => x.n === n)).filter(Boolean) })).filter((g) => g.items.length);
 }
@@ -257,7 +256,6 @@ function AdminShell({ route, go }: any) {
     { n: "categories", l: "Catégories", i: Layers }, { n: "reports", l: "Signalements", s: "Signalés", i: Flag, badge: open },
     { n: "wanted", l: "Produits recherchés", i: PackageSearch },
     { n: "reviews", l: "Avis clients", s: "Avis", i: Star, badge: s.reviews.filter((r) => r.status === "pending").length },
-    { n: "theme", l: "Personnalisation", i: Palette },
   ];
   const page = (() => {
     switch (route.name) {

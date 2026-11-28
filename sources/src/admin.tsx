@@ -63,10 +63,10 @@ export function AdminOverview() {
       <ToDo />
       <div className="stats">
         <Stat icon={Users} label="Utilisateurs" value={fmtNum(usersBase)} sub="Comptes créés" />
-        <Stat icon={Store} label="Commerçants inscrits" value={fmtNum(registered.length)} sub={`${active.length} actifs · ${registered.length - active.length} suspendu(s) · ${pendingN} en attente`} />
+        <Stat icon={Store} label="Commerçants inscrits" value={fmtNum(registered.length)} sub={`${active.length} actif${active.length > 1 ? "s" : ""} · ${registered.length - active.length === 0 ? "aucun suspendu" : `${registered.length - active.length} suspendu${registered.length - active.length > 1 ? "s" : ""}`} · ${pendingN} en attente`} />
         <Stat icon={Package} label="Publications en ligne" value={fmtNum(published)} sub={`${s.products.length} au total`} />
         <Stat icon={BellRing} label="Alertes actives" value={fmtNum(platformAlerts)} />
-        <Stat icon={Search} label="Recherches (30 j)" value={fmtNum(searches)} />
+        <Stat icon={Search} label="Recherches du mois" value={fmtNum(searches)} />
         <Stat icon={Wallet} label="Revenu mensuel théorique" value={fmtXPF(mrr)} sub="Somme des forfaits des commerces actifs" />
       </div>
       <div className="dash-grid">
