@@ -135,12 +135,12 @@ export function NotificationsPanel({ open, onClose }: any) {
 
 export function LocationPicker({ open, onClose }: any) {
   const { s, mutate, toast } = useStore();
-  const pick = (c: string) => { mutate((d) => { d.profile.commune = c; }); toast(c ? `Localisation : ${c}` : "Localisation : tout le territoire", "info"); onClose(); };
+  const pick = (c: string) => { mutate((d) => { d.profile.commune = c; }); toast(c ? `Localisation : ${c}` : "Localisation : toute la Calédonie", "info"); onClose(); };
   return (
     <Modal open={open} onClose={onClose} title="Votre localisation">
       <p className="muted" style={{ marginTop: 0 }}>Sert à mettre en avant les arrivages proches.</p>
       <div className="chips-wrap">
-        <Chip active={!s.profile.commune} onClick={() => pick("")}>Tout le territoire</Chip>
+        <Chip active={!s.profile.commune} onClick={() => pick("")}>Toute la Calédonie</Chip>
         {COMMUNES.map((c) => <Chip key={c} active={s.profile.commune === c} onClick={() => pick(c)}>{c}</Chip>)}
       </div>
     </Modal>
@@ -313,7 +313,7 @@ export function Explore({ params }: any) {
         <Chip active={!!f.deals} icon={Flame} onClick={() => setF({ ...f, deals: !f.deals })}>Promos et offres</Chip>
         <Chip active={f.inStock} onClick={() => setF({ ...f, inStock: !f.inStock })}>En stock</Chip>
         <select className="select select-chip" value={f.communes.length === 1 ? f.communes[0] : ""} onChange={(e) => setF({ ...f, communes: e.target.value ? [e.target.value] : [] })} aria-label="Commune">
-          <option value="">Toutes les communes</option>
+          <option value="">Toute la Calédonie</option>
           {COMMUNES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
         <Chip active={f.date === "24h"} onClick={() => setF({ ...f, date: f.date === "24h" ? "all" : "24h" })}>Arrivé en 24 h</Chip>
@@ -433,7 +433,6 @@ export function ProductPage({ params }: any) {
         <div className="gallery">
           <div className="gallery-main">
             <ProductVisual p={p} variant={img} key={img} />
-            <FavButton id={p.id} overlay />
             {p.sponsored && <span className="sponso">Sponsorisé</span>}
           </div>
           {views > 1 && <div className="gallery-thumbs">
@@ -502,15 +501,7 @@ export function ProductPage({ params }: any) {
 
       <section className="store-card">
         <div className="store-body">
-          <div className="store-id">
-            <MerchantLogo m={m} size={56} />
-            <div>
-              <button className="store-name" onClick={() => go("merchant", { id: m.id })}>{m.name}{m.verified && <BadgeCheck size={16} className="verified" />}</button>
-              <div className="muted">{m.tagline} · {m.commune}</div>
-            </div>
-            <Btn variant="ghost" size="sm" icon={Store} onClick={() => go("merchant", { id: m.id })}>Tous ses produits</Btn>
-            <Btn variant={following ? "outline" : "primary"} size="sm" onClick={() => { mutate((d) => { d.follows = following ? d.follows.filter((x) => x !== m.id) : [...d.follows, m.id]; }); toast(following ? `Vous ne suivez plus ${m.name}` : `Vous suivez ${m.name}`); }}>{following ? "Suivi" : "Suivre"}</Btn>
-          </div>
+          <h2 className="store-title">Infos pratiques</h2>
           <div className="store-cols">
             <div><span className="lbl"><Clock size={14} /> Horaires</span>{m.hours.map((h) => <div key={h}>{h}</div>)}</div>
             <div><span className="lbl"><MapPin size={14} /> Adresse</span><div>{m.address}</div><div>{m.commune}, Nouvelle-Calédonie</div></div>
@@ -600,7 +591,7 @@ export function AlertForm({ initial, onSave, onCancel }: { initial: Alert; onSav
         </Field>
         <Field label="Budget maximum (F CFP)" error={err.budget} htmlFor="al-m"><input id="al-m" inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value.replace(/\D/g, ""))} placeholder="Ex. 20000" /></Field>
         <Field label="Localisation" htmlFor="al-l">
-          <select id="al-l" value={a.commune} onChange={(e) => setA({ ...a, commune: e.target.value })}><option value="">Tout le territoire</option>{COMMUNES.map((c) => <option key={c}>{c}</option>)}</select>
+          <select id="al-l" value={a.commune} onChange={(e) => setA({ ...a, commune: e.target.value })}><option value="">Toute la Calédonie</option>{COMMUNES.map((c) => <option key={c}>{c}</option>)}</select>
         </Field>
       </div>
       <Field label="Caractéristiques recherchées" hint="Taille, couleur, version, capacité…" htmlFor="al-f"><input id="al-f" value={a.features} onChange={(e) => setA({ ...a, features: e.target.value })} placeholder="Ex. taille 43, coloris noir" /></Field>
@@ -667,7 +658,7 @@ export function AlertsPage({ params }: any) {
                     {a.category && <span>{catById(a.category).label}</span>}
                     {a.brand && <span>{a.brand}</span>}
                     {a.maxBudget && <span>≤ {fmtXPF(a.maxBudget)}</span>}
-                    <span>{a.commune || "Tout le territoire"}</span>
+                    <span>{a.commune || "Toute la Calédonie"}</span>
                     {a.features && <span>{a.features}</span>}
                   </div>
                   <div className="alert-status">
@@ -725,7 +716,7 @@ export function FavoritesPage({ params }: any = {}) {
         {tab === "upcoming" && (upcoming.length ? <div className="grid">{upcoming.map((p) => <ProductCard key={p.id} p={p} />)}</div> : <Empty icon={Calendar} title="Aucun arrivage à venir" body="Les arrivages annoncés par vos commerces suivis apparaîtront ici." />)}
         {tab === "alerts" && (actives.length ? (
           <div className="alerts">{actives.map((a) => (
-            <button key={a.id} className="alert-row alert-row-btn" onClick={() => go("alerts")}><span className="alert-ico"><BellRing size={18} /></span><div className="alert-main"><strong>{a.query}</strong><div className="alert-crit">{a.category && <span>{catById(a.category).label}</span>}{a.maxBudget && <span>≤ {fmtXPF(a.maxBudget)}</span>}<span>{a.commune || "Tout le territoire"}</span></div></div><ChevronRight size={18} /></button>
+            <button key={a.id} className="alert-row alert-row-btn" onClick={() => go("alerts")}><span className="alert-ico"><BellRing size={18} /></span><div className="alert-main"><strong>{a.query}</strong><div className="alert-crit">{a.category && <span>{catById(a.category).label}</span>}{a.maxBudget && <span>≤ {fmtXPF(a.maxBudget)}</span>}<span>{a.commune || "Toute la Calédonie"}</span></div></div><ChevronRight size={18} /></button>
           ))}</div>
         ) : <Empty icon={BellRing} title="Aucune alerte active" action={<Btn onClick={() => go("alerts", { create: {} })}>Créer une alerte</Btn>} />)}
       </div>
@@ -771,7 +762,7 @@ export function MerchantsPage({ params }: any) {
       {<>
       <div className="dir-filters">
         <div className="search search-inline"><Search size={18} className="search-ico" /><input id="dir-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un commerce" aria-label="Rechercher un commerce" /></div>
-        <select id="dir-commune" className="select" value={commune} onChange={(e) => setCommune(e.target.value)} aria-label="Commune"><option value="">Toutes les communes</option>{COMMUNES.map((c) => <option key={c}>{c}</option>)}</select>
+        <select id="dir-commune" className="select" value={commune} onChange={(e) => setCommune(e.target.value)} aria-label="Commune"><option value="">Toute la Calédonie</option>{COMMUNES.map((c) => <option key={c}>{c}</option>)}</select>
         <select id="dir-cat" className="select" value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Catégorie"><option value="">Toutes les catégories</option>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
       </div>
       {list.length ? <div className="grid grid-m">{list.map((m) => <MerchantCard key={m.id} m={m} />)}</div> : <Empty icon={Store} title="Aucun commerce trouvé" action={<Btn variant="outline" onClick={() => { setQ(""); setCommune(""); setCat(""); }}>Réinitialiser</Btn>} />}
@@ -871,7 +862,7 @@ export function ProfilePage() {
       <AccountSection />
       <section className="sec">
         <SectionHead title="Ma commune" />
-        <div className="chips-wrap"><Chip active={!s.profile.commune} onClick={() => mutate((d) => { d.profile.commune = ""; })}>Tout le territoire</Chip>{COMMUNES.map((c) => <Chip key={c} active={s.profile.commune === c} onClick={() => mutate((d) => { d.profile.commune = c; })}>{c}</Chip>)}</div>
+        <div className="chips-wrap"><Chip active={!s.profile.commune} onClick={() => mutate((d) => { d.profile.commune = ""; })}>Toute la Calédonie</Chip>{COMMUNES.map((c) => <Chip key={c} active={s.profile.commune === c} onClick={() => mutate((d) => { d.profile.commune = c; })}>{c}</Chip>)}</div>
       </section>
       <section className="sec">
         <SectionHead title="Centres d'intérêt" sub="Utilisés pour vous proposer des arrivages sur l'accueil" />

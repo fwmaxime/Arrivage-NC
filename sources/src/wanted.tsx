@@ -94,7 +94,7 @@ export function WantedModal({ open, onClose, initial }: { open: boolean; onClose
         </div>
         <div className="form-2">
           <Field label="Où le cherchez-vous ?" htmlFor="wt-m">
-            <select id="wt-m" value={d.commune} onChange={(e) => setD({ ...d, commune: e.target.value })}><option value="">Tout le territoire</option>{COMMUNES.map((c) => <option key={c}>{c}</option>)}</select>
+            <select id="wt-m" value={d.commune} onChange={(e) => setD({ ...d, commune: e.target.value })}><option value="">Toute la Calédonie</option>{COMMUNES.map((c) => <option key={c}>{c}</option>)}</select>
           </Field>
           <Field label="Budget maximum (facultatif)" htmlFor="wt-p"><input id="wt-p" inputMode="numeric" value={d.budget} onChange={(e) => setD({ ...d, budget: e.target.value.replace(/\D/g, "").slice(0, 9) })} placeholder="F CFP" /></Field>
         </div>
@@ -176,7 +176,7 @@ export function MyWanted() {
                   {w.brand && <span>{w.brand}</span>}
                   {w.category && <span>{catById(w.category).label}</span>}
                   {w.max_budget ? <span>≤ {fmtXPF(w.max_budget)}</span> : null}
-                  <span>{w.commune || "Tout le territoire"}</span>
+                  <span>{w.commune || "Toute la Calédonie"}</span>
                 </div>
                 <div className="alert-status muted">{w.status === "found" ? "Trouvé" : old ? "Expirée" : "Visible par les commerçants"} · envoyée {fmtRel(w.created_at)}</div>
               </div>
@@ -356,7 +356,7 @@ export function AdminWantedPage() {
                 {w.brand && <span>{w.brand}</span>}
                 {w.category && <span>{catById(w.category).label}</span>}
                 {w.max_budget ? <span>≤ {fmtXPF(w.max_budget)}</span> : null}
-                <span>{w.commune || "Tout le territoire"}</span>
+                <span>{w.commune || "Toute la Calédonie"}</span>
               </div>
               {w.note && <div className="wanted-notes"><span><MessageSquareQuote size={12} />{w.note}</span></div>}
               <div className="alert-status muted">{who(w.user_id)} · {fmtRel(w.created_at)}{w.status === "found" ? " · trouvé" : ""}</div>

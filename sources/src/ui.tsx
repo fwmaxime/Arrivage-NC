@@ -71,7 +71,7 @@ export function ProductVisual({ p, variant = 0, className, rounded = true }: { p
       <div className="pv-grain" />
       <Icon className="pv-icon" strokeWidth={1.1} />
       <div className="pv-meta">
-        <span className="pv-brand">{p.brand}</span>
+        {p.brand && p.brand !== "Sans marque" && <span className="pv-brand">{p.brand}</span>}
         {variant === 1 && <span className="pv-sub">{c.label}</span>}
         {variant === 2 && <span className="pv-sub">{p.tags.slice(0, 3).join(" · ")}</span>}
       </div>

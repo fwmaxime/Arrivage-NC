@@ -27,17 +27,22 @@ const monthCount = (products: Product[], mid: string) => {
 
 const tipStyle = { background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 10, fontSize: 12, color: "var(--fg)" };
 
+// Accords singulier / pluriel (« 1 brouillon », « 2 brouillons », « Aucun brouillon »)
+const pl = (n: number, one: string, many: string) => (n > 1 ? many : one);
+const count = (n: number, one: string, many: string, none: string) => (n === 0 ? none : `${n} ${n > 1 ? many : one}`);
+
 // « À faire » : ce qui mérite un geste aujourd'hui, en un coup d'œil (comme « À traiter » côté admin)
 function MerchantToDo({ me }: { me: Merchant }) {
   const { s } = useStore();
   const { go } = useNav();
   const mine = s.products.filter((p) => p.merchantId === me.id);
   const week = Date.now() - 7 * 864e5;
+  const newReviews = s.reviews.filter((r) => r.merchantId === me.id && r.status === "published" && +new Date(r.at) > week).length;
   const items = [
-    { n: mine.filter((p) => p.state === "draft").length, l: "brouillon(s) à publier", run: () => go("posts", { tab: "draft" }) },
-    { n: mine.filter(isStale).length, l: "annonce(s) à vérifier, sans mise à jour depuis 3 semaines", run: () => go("posts", { tab: "stale" }) },
-    { n: mine.filter((p) => p.state === "published" && p.status === "out").length, l: "annonce(s) épuisée(s) : remettre en stock ou retirer", run: () => go("posts", { tab: "out" }) },
-    { n: s.reviews.filter((r) => r.merchantId === me.id && r.status === "published" && +new Date(r.at) > week).length, l: "nouvel(s) avis client cette semaine", run: () => go("reviews") },
+    { n: mine.filter((p) => p.state === "draft").length, l: pl(mine.filter((p) => p.state === "draft").length, "brouillon à publier", "brouillons à publier"), run: () => go("posts", { tab: "draft" }) },
+    { n: mine.filter(isStale).length, l: pl(mine.filter(isStale).length, "annonce à vérifier, sans mise à jour depuis 3 semaines", "annonces à vérifier, sans mise à jour depuis 3 semaines"), run: () => go("posts", { tab: "stale" }) },
+    { n: mine.filter((p) => p.state === "published" && p.status === "out").length, l: pl(mine.filter((p) => p.state === "published" && p.status === "out").length, "annonce épuisée : remettre en stock ou retirer", "annonces épuisées : remettre en stock ou retirer"), run: () => go("posts", { tab: "out" }) },
+    { n: newReviews, l: pl(newReviews, "nouvel avis client cette semaine", "nouveaux avis clients cette semaine"), run: () => go("reviews") },
   ].filter((x) => x.n > 0);
   if (!items.length) return <div className="todo-card is-empty"><Check size={16} /> Rien à faire pour le moment.</div>;
   return (
@@ -95,7 +100,6 @@ export function MerchantDashboard() {
           <h1 className="page-title">Bonjour, {me.name}</h1>
           <p className="muted">Vue d'ensemble de vos arrivages</p>
         </div>
-        <Btn icon={Plus} className="hide-md" onClick={() => go("publish")}>Publier un arrivage</Btn>
       </div>
 
       {me.status !== "active" && <div className="banner-warn"><Info size={16} /> {me.status === "pending" ? "Compte en attente de validation par l'équipe ARRIVAGE : vos publications ne sont pas encore visibles." : "Compte suspendu par la modération : vos publications ne sont plus visibles."}</div>}
@@ -108,7 +112,7 @@ export function MerchantDashboard() {
       <MerchantToDo me={me} />
       <WantedDashCard me={me} />
       <div className="stats">
-        <Stat icon={Package} label="Publications actives" value={fmtNum(active.length)} sub={`${mine.filter((p) => p.state === "draft").length} brouillon(s) · ${mine.filter((p) => p.state === "scheduled").length} programmée(s)`} />
+        <Stat icon={Package} label="Publications actives" value={fmtNum(active.length)} sub={`${count(mine.filter((p) => p.state === "draft").length, "brouillon", "brouillons", "Aucun brouillon")} · ${count(mine.filter((p) => p.state === "scheduled").length, "programmée", "programmées", "aucune programmée")}`} />
         <Stat icon={Eye} label="Vues" value={plan.can.stats === "none" ? "—" : fmtNum(views)} sub={plan.can.stats === "none" ? "Inclus dès Starter" : "Cumul des fiches produits"} />
         <Stat icon={Heart} label="Favoris générés" value={plan.can.stats === "none" ? "—" : fmtNum(favs)} />
         <Stat icon={MousePointerClick} label="Clics vers les coordonnées" value={plan.can.stats === "none" ? "—" : fmtNum(contacts)} />
@@ -252,7 +256,7 @@ export function PostsPage({ params }: { params?: any } = {}) {
     <div className="page">
       <div className="page-head">
         <div><h1 className="page-title">Mes publications</h1><p className="muted">{plan.quota ? `${Math.max(0, quotaLeft)} publication(s) restante(s) ce mois-ci sur votre forfait ${plan.name}` : `Publications illimitées avec le forfait ${plan.name}`}</p></div>
-        {!stockOnly && <div className="row"><Btn variant="outline" icon={isResto(me) ? UtensilsCrossed : Flame} onClick={() => go("publish", { deal: 1 })}>{isResto(me) ? "Nouvelle offre" : "Créer une promo"}</Btn><Btn icon={Plus} className="hide-md" onClick={() => go("publish")}>Nouvel arrivage</Btn></div>}
+        {!stockOnly && <div className="row"><Btn variant="outline" icon={isResto(me) ? UtensilsCrossed : Flame} onClick={() => go("publish", { deal: 1 })}>{isResto(me) ? "Nouvelle offre" : "Créer une promo"}</Btn></div>}
       </div>
       <div className="posts-tools">
         <div className="search search-inline"><Search size={18} className="search-ico" /><input id="mp-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher dans mes produits" aria-label="Chercher dans mes publications" autoComplete="off" /></div>

@@ -96,7 +96,6 @@ export function SmartSearch({ big, autoFocus, onDone, initial = "", initialScope
           aria-label="Rechercher" autoComplete="off" enterKeyHint="search" role="combobox" aria-expanded={open} aria-controls="ss-list"
         />
         {q && <button type="button" className="ss-clear" onClick={() => { setQ(""); input.current?.focus(); }} aria-label="Effacer"><X size={16} /></button>}
-        {big && <CommuneSelect />}
         {big && <button type="submit" className="ss-go"><Search size={17} className="show-sm" /><span className="hide-sm">Rechercher</span></button>}
       </form>
       {open && (flat.length > 0 || empty) && (
@@ -124,19 +123,6 @@ export function SmartSearch({ big, autoFocus, onDone, initial = "", initialScope
   );
 }
 
-function CommuneSelect() {
-  const { s, mutate } = useStore();
-  return (
-    <label className="ss-commune" title="Commune">
-      <MapPin size={15} />
-      <select value={s.profile.commune} onChange={(e) => mutate((d) => { d.profile.commune = e.target.value; })} aria-label="Commune">
-        <option value="">Toute la Calédonie</option>
-        {COMMUNES.map((c) => <option key={c} value={c}>{c}</option>)}
-      </select>
-      <ChevronDown size={14} />
-    </label>
-  );
-}
 
 // Garde la compatibilité avec l'en-tête
 export const SearchBox = (p: any) => <SmartSearch {...p} />;
