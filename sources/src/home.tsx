@@ -4,6 +4,7 @@ import {
   Search, MapPin, X, ArrowUpRight, Sparkles, Store, Tag, Clock, BellRing, ChevronRight, ChevronDown, PackageCheck, Zap, CalendarClock, Shirt,
   TrendingUp, FlaskConical, Package, CornerDownLeft, Flame, UtensilsCrossed, Megaphone,
 } from "lucide-react";
+import { CAT_ART } from "./catart";
 import { CATEGORIES, COMMUNES, catById, fmtXPF, norm, Product, isSoon, arrivesIn, ncOpts } from "./data";
 import { useStore } from "./store";
 import { useNav } from "./nav";
@@ -281,9 +282,9 @@ export function Home() {
             const n = cat.filter((p) => p.category === c.id).length;
             return (
               <button key={c.id} className={cx("cat2", !n && "is-zero")} onClick={() => go("explore", { cat: c.id })}>
-                <span className="cat2-ico" style={{ background: c.tint }}><c.icon size={22} strokeWidth={1.7} /></span>
+                {CAT_ART[c.id] ? <img className="cat2-art" src={CAT_ART[c.id]} alt="" width={56} height={56} decoding="async" /> : <span className="cat2-ico" style={{ background: c.tint }}><c.icon size={22} strokeWidth={1.7} /></span>}
                 <span className="cat2-l">{c.label}</span>
-                <span className="cat2-n">{n ? `${n} produit${n > 1 ? "s" : ""}` : "Bientôt"}</span>
+                {n > 0 && <span className="cat2-n">{n} produit{n > 1 ? "s" : ""}</span>}
               </button>
             );
           })}

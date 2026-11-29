@@ -1562,15 +1562,16 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px 
 .launch-steps strong { color: var(--fg); }
 
 /* Catégories v2 */
-.cats2 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.cats2 { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
 .cat2 { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 16px 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: calc(16px * var(--rs)); transition: transform .18s, box-shadow .18s, border-color .18s; }
 .cat2:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--line-2); }
 .cat2-ico { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #0C253F; }
 .cat2-l { font-weight: 600; font-size: 13.5px; line-height: 1.2; }
 .cat2-n { font-size: 12px; color: var(--muted); }
-.cat2.is-zero .cat2-n { font-style: italic; }
+.cat2-art { width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .16)); transition: transform .18s; }
+.cat2:hover .cat2-art { transform: scale(1.06) rotate(-3deg); }
 @media (max-width: 1100px) { .cats2 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .cats2 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .cat2 { padding: 12px 4px 10px; border: 0; background: transparent; } .cat2:hover { box-shadow: none; } .cat2-ico { width: 52px; height: 52px; } .cat2-l { font-size: 12px; } .cat2-n { font-size: 11px; } }
+@media (max-width: 700px) { .cats2 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .cat2 { padding: 12px 4px 10px; border: 0; background: transparent; } .cat2:hover { box-shadow: none; } .cat2-ico { width: 52px; height: 52px; } .cat2-art { width: 54px; height: 54px; } .cat2-l { font-size: 12px; } .cat2-n { font-size: 11px; } }
 
 /* Marques */
 .brands2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
