@@ -10,6 +10,7 @@ import { useNav } from "./nav";
 import { RatingBadge, ReviewsBlock } from "./reviews";
 import { AccountSection } from "./auth";
 import { WantedButton, WantedPrompt, MyWanted } from "./wanted";
+import { StoreCheck } from "./checks";
 import { dealState, dealVisible, dealBadge, dealTitle, dealKindShort, dealWhen, dealPeriod, isRestoProduct, pctOff } from "./deals";
 import { pushView } from "./finder";
 import { Btn, IconBtn, StatusPill, Chip, ProductVisual, MerchantLogo, MerchantCover, Modal, Empty, SectionHead, Segmented, Field, DemoTag, cx } from "./ui";
@@ -480,6 +481,7 @@ export function ProductPage({ params }: any) {
             <div><dt>Point de vente</dt><dd>{p.store || m.stores[0]}</dd></div>
             {p.tryOn && <div className="facts-wide"><dt>Essayage</dt><dd><span className="tryon-ok"><Shirt size={14} /> Essayable en magasin</span></dd></div>}
           </dl>
+          {visible && <StoreCheck p={p} m={m} />}
 
           <p className="pinfo-desc">{p.description}</p>
           {p.tags.length > 0 && <div className="tags">{p.tags.map((t) => <span key={t} className="tag">#{t}</span>)}</div>}
@@ -538,7 +540,7 @@ export function ProductPage({ params }: any) {
 
       <Modal open={report} onClose={() => setReport(false)} title="Signaler cette publication">
         <div className="chips-wrap" style={{ marginBottom: 12 }}>
-          {["Prix incorrect", "Produit épuisé", "Photo trompeuse", "Contenu inapproprié", "Autre"].map((r) => <Chip key={r} active={reason === r} onClick={() => setReason(r)}>{r}</Chip>)}
+          {["Photo trompeuse", "Annonce trompeuse", "Contenu inapproprié", "Autre"].map((r) => <Chip key={r} active={reason === r} onClick={() => setReason(r)}>{r}</Chip>)}
         </div>
         <div className="row-end">
           <Btn variant="ghost" onClick={() => setReport(false)}>Annuler</Btn>
