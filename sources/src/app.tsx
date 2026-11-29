@@ -308,7 +308,7 @@ function App() {
     return h ? { mode: h.mode, routes: { ...u.routes, [h.mode]: h.route } } : { mode: "consumer", routes: { ...u.routes, consumer: DEFAULT_ROUTE.consumer } };
   });
   useEffect(() => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch {} }, [ui]);
-  const { s } = useStore();
+  const { s, sync } = useStore();
   const allowed = (m: Mode) => m === "consumer" || (m === "admin" ? s.me?.role === "admin" : !!s.me && (s.me.role === "admin" || myMerchants(s).length > 0 || m === "merchant"));
   const mode: Mode = s.ready && allowed(ui.mode) ? ui.mode : "consumer";
   const route: Route = ui.routes[mode] || DEFAULT_ROUTE[mode];
@@ -341,6 +341,9 @@ function App() {
     } catch {}
     if (kind === "push") reloadIfStale();
   }, [s.ready, mode, route, ui]);
+  // Chaque nouvelle page affichée (clic, lien, bouton retour) récupère les dernières données du serveur
+  const routeKey = mode + toHash(mode, route);
+  useEffect(() => { if (s.ready) sync(); }, [routeKey]);
   useEffect(() => {
     try { history.scrollRestoration = "manual"; } catch {}
     const onPop = () => {
