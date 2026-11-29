@@ -78,6 +78,8 @@ function mergeUser(base: any, saved: any) {
   if (saved && typeof saved === "object") for (const k of USER_KEYS) if (saved[k] !== undefined && saved[k] !== null) out[k] = saved[k];
   out.profile = { ...d.profile, ...(out.profile || {}) };
   out.fin = { ...d.fin, ...(out.fin || {}) };
+  // Grille du 29/11/2026 : les simulateurs restés sur les anciens prix par défaut passent aux nouveaux
+  if (out.fin.pBusiness === 4900 && out.fin.pPremium === 9900) { out.fin.pBusiness = d.fin.pBusiness; out.fin.pPremium = d.fin.pPremium; }
   return { ...base, ...out };
 }
 function loadLocal(): any { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "null"); } catch { return null; } }

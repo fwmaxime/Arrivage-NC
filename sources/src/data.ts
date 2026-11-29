@@ -92,10 +92,10 @@ export const PLANS: {
   { id: "starter", name: "Starter", price: 1900, quota: 10, tagline: "Pour les petits commerces réguliers",
     features: ["10 publications par mois", "Statistiques basiques", "Gestion des arrivages", "Fiche commerçant personnalisable"],
     can: { stats: "basic", schedule: false, sponsored: false, demand: false, multiStore: false, alerts: false, team: false, bulkImport: false } },
-  { id: "business", name: "Business", price: 4900, quota: null, tagline: "Pour les commerces qui publient chaque semaine",
+  { id: "business", name: "Business", price: 7900, quota: null, tagline: "Pour les commerces qui publient chaque semaine",
     features: ["Publications illimitées", "Statistiques avancées", "Programmation des publications", "Alertes produits déclenchées", "Outils professionnels de gestion"],
     can: { stats: "advanced", schedule: true, sponsored: false, demand: false, multiStore: false, alerts: true, team: false, bulkImport: false } },
-  { id: "premium", name: "Premium", price: 9900, quota: null, tagline: "Pour les enseignes multi-points de vente",
+  { id: "premium", name: "Premium", price: 14900, quota: null, tagline: "Pour les enseignes multi-points de vente",
     features: ["Toutes les fonctionnalités Business", "Publications sponsorisées", "Mises en avant prioritaires identifiées", "Comptes employés (jusqu'à 10)", "Import du catalogue depuis Excel", "Analyse de la demande locale", "Plusieurs points de vente", "Statistiques détaillées", "Personnalisation avancée"],
     can: { stats: "detailed", schedule: true, sponsored: true, demand: true, multiStore: true, alerts: true, team: true, bulkImport: true } },
 ];
