@@ -22,10 +22,11 @@ const isMissing = (e: any) => /product_check|schema cache|does not exist|42P01|P
 const EV = "arrivage-checks";
 
 export const checksApi = {
-  async summary(pid: string): Promise<Summary | null> {
+  // "missing" : script serveur pas encore lancé → l'encadré reste caché
+  async summary(pid: string): Promise<Summary | null | "missing"> {
     if (!sb) return null;
     const { data, error } = await sb.rpc("product_check_summary", { pid });
-    if (error) { if (!isMissing(error)) console.warn("checks", error.message); return null; }
+    if (error) { if (isMissing(error)) return "missing"; console.warn("checks", error.message); return null; }
     return data as Summary;
   },
   async forMerchant(mid: string): Promise<Check[]> {
@@ -68,7 +69,7 @@ function summaryLine(sm: Summary | null): { tone: "ok" | "warn"; text: string } 
 export function StoreCheck({ p, m }: { p: Product; m: Merchant }) {
   const { s, toast, requireAccount } = useStore();
   const demo = useDemo();
-  const [sm, setSm] = useState<Summary | null>(null);
+  const [sm, setSm] = useState<Summary | null | "missing">(null);
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<CheckKind | "">("");
   const [price, setPrice] = useState("");
@@ -78,7 +79,7 @@ export function StoreCheck({ p, m }: { p: Product; m: Merchant }) {
   useEffect(() => { setSm(null); setSent(""); if (!demo.on) checksApi.summary(p.id).then(setSm); }, [p.id, demo.on]);
   // Pas de retour sur son propre commerce
   const mine = !!s.me && (m.ownerId === s.me.id || myMerchants(s).some((x) => x.id === m.id));
-  if (mine) return null;
+  if (mine || sm === "missing") return null;
   const line = summaryLine(sm);
   const start = () => {
     if (!requireAccount("Connectez-vous pour dire aux autres clients s'il en reste en magasin.")) return;
