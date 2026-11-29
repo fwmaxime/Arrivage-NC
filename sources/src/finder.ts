@@ -74,10 +74,10 @@ export function suggest(q: string, cat: Product[], merchants: Merchant[], scope:
 // Recherches récentes (confort par appareil)
 const RKEY = "arrivage-recent-searches";
 export function recentSearches(): string[] {
-  try { const x = JSON.parse(localStorage.getItem(RKEY) || "[]"); return Array.isArray(x) ? x.filter((s) => typeof s === "string").slice(0, 6) : []; } catch { return []; }
+  try { const x = JSON.parse(localStorage.getItem(RKEY) || "[]"); return Array.isArray(x) ? x.filter((s) => typeof s === "string" && s.trim().length >= 2).slice(0, 6) : []; } catch { return []; }
 }
 export function pushRecent(q: string) {
-  const v = q.trim(); if (!v) return;
+  const v = q.trim(); if (v.length < 2) return;
   try { localStorage.setItem(RKEY, JSON.stringify([v, ...recentSearches().filter((x) => norm(x) !== norm(v))].slice(0, 6))); } catch {}
 }
 export function clearRecent() { try { localStorage.removeItem(RKEY); } catch {} }
