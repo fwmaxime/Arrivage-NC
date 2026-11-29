@@ -150,6 +150,7 @@ interface Ctx {
   signUp: (email: string, pw: string, name: string) => Promise<{ error: string | null; confirm?: boolean }>;
   deleteAccount: () => Promise<string | null>;
   adminDelete: (kind: "merchant" | "user", id: string) => Promise<string | null>;
+  adminReset: (confirmation: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<string | null>;
   updatePassword: (pw: string) => Promise<string | null>;
@@ -592,6 +593,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     await loadAll(cur.current.me);
     return null;
   };
+  // Remise à zéro du site avant l'ouverture (fonction du script supabase/remise-a-zero.sql)
+  const adminReset = async (confirmation: string) => {
+    if (!sb) return "Service indisponible.";
+    const { error } = await sb.rpc("admin_reset_site", { confirmation });
+    if (error) return /could not find|does not exist|schema cache/i.test(error.message) ? "La remise à zéro n'est pas encore activée : lancez le script remise-a-zero.sql dans Supabase." : error.message;
+    setS((x) => ({ ...x, favorites: [], follows: [], notifications: [], searchLog: {}, currentMerchant: "", actAs: null }));
+    try { localStorage.removeItem(LOCAL_KEY); } catch {}
+    await loadAll(cur.current.me);
+    return null;
+  };
   const resetPassword = async (email: string) => {
     if (!sb) return "Service indisponible.";
     const { error } = await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: location.origin + location.pathname });
@@ -623,7 +634,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
   const reload = async () => { await loadAll(cur.current.me); };
 
-  return <C.Provider value={{ s, storageOk, mutate, toast, toasts, log, publish, online: !!sb, auth, openAuth, closeAuth, requireAccount, signIn, signUp, signOut, deleteAccount, adminDelete, resetPassword, updatePassword, updateName, demand, merchantStats, reload }}>{children}</C.Provider>;
+  return <C.Provider value={{ s, storageOk, mutate, toast, toasts, log, publish, online: !!sb, auth, openAuth, closeAuth, requireAccount, signIn, signUp, signOut, deleteAccount, adminDelete, adminReset, resetPassword, updatePassword, updateName, demand, merchantStats, reload }}>{children}</C.Provider>;
 }
 
 export const newId = uid;
