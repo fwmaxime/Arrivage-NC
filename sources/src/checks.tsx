@@ -184,31 +184,36 @@ const pers = (n: number) => (n > 1 ? `${n} clients` : "Un client");
 export function PostChecks({ p, c, stockOnly, onUpdate }: { p: Product; c: ProductChecks; stockOnly: boolean; onUpdate: (fn: (x: Product) => void, msg: string) => void }) {
   const { go } = useNav();
   const lines: React.ReactNode[] = [];
+  // Chaque message pose une question et propose ses deux réponses, sur place
   if (c.out > 0 && p.status !== "out") lines.push(
     <div key="out" className="pchk-line is-warn">
-      <PackageX size={15} /><span><b>{pers(c.out)}</b> {c.out > 1 ? "n'en ont" : "n'en a"} plus trouvé en magasin. Si c'est le cas, mettez à jour le stock ci-dessous.</span>
+      <PackageX size={15} /><span><b>{pers(c.out)}</b> {c.out > 1 ? "ne l'ont" : "ne l'a"} pas trouvé en magasin. Est-il épuisé ?</span>
       <div className="pchk-btns">
-        <Btn size="sm" variant="outline" onClick={() => { onUpdate(() => {}, "Annonce confirmée : toujours en stock"); checksApi.done(p.id, ["out", "in"]); }}>Il en reste</Btn>
+        <Btn size="sm" onClick={() => { onUpdate((x) => { x.status = "out"; }, "Passé en rupture de stock"); checksApi.done(p.id, ["out", "in"]); }}>Oui, épuisé</Btn>
+        <Btn size="sm" variant="outline" onClick={() => { onUpdate(() => {}, "Annonce confirmée : toujours en stock"); checksApi.done(p.id, ["out", "in"]); }}>Non, il en reste</Btn>
       </div>
     </div>);
   if (c.in > 0 && (p.status === "out" || isSoon(p))) lines.push(
     <div key="in" className="pchk-line is-ok">
-      <PackageCheck size={15} /><span><b>{pers(c.in)}</b> {c.in > 1 ? "l'ont" : "l'a"} vu en rayon alors qu'il est annoncé {p.status === "out" ? "épuisé" : "bientôt disponible"}. Si c'est le cas, mettez à jour le stock ci-dessous.</span>
+      <PackageCheck size={15} /><span><b>{pers(c.in)}</b> {c.in > 1 ? "l'ont" : "l'a"} vu en rayon, mais votre annonce dit « {p.status === "out" ? "Épuisé" : "Bientôt disponible"} ». Est-il en stock ?</span>
       <div className="pchk-btns">
-        <Btn size="sm" variant="outline" onClick={() => checksApi.done(p.id, ["in"])}>Ignorer</Btn>
+        <Btn size="sm" onClick={() => { onUpdate((x) => { x.status = isSoon(x) || x.status === "soon" ? "today" : "restock"; x.arrivedAt = new Date().toISOString(); }, "Marqué en stock"); checksApi.done(p.id, ["out", "in"]); }}>Oui, en stock</Btn>
+        <Btn size="sm" variant="outline" onClick={() => checksApi.done(p.id, ["in"])}>Non, rien à changer</Btn>
       </div>
     </div>);
   if (c.in > 0 && p.status !== "out" && !isSoon(p) && !(c.out > 0)) lines.push(
-    <div key="conf" className="pchk-line is-ok"><PackageCheck size={15} /><span>Vu en rayon par <b>{c.in > 1 ? `${c.in} clients` : "un client"}</b> {fmtRel(c.last)}.</span></div>);
+    <div key="conf" className="pchk-line is-ok"><PackageCheck size={15} /><span>Vu en rayon par <b>{c.in > 1 ? `${c.in} clients` : "un client"}</b> {fmtRel(c.last)} : votre annonce est à jour.</span></div>);
   if (c.price > 0) {
     const seen = mostCommon(c.prices);
     lines.push(
       <div key="price" className="pchk-line is-warn">
-        <Tag size={15} /><span><b>{pers(c.price)}</b> {c.price > 1 ? "signalent" : "signale"} un prix différent en magasin{seen ? <> : <b>{fmtXPF(seen)}</b> (annonce : {fmtXPF(p.price)})</> : ""}.</span>
+        <Tag size={15} /><span>{seen
+          ? <><b>{pers(c.price)}</b> {c.price > 1 ? "l'ont vu" : "l'a vu"} à <b>{fmtXPF(seen)}</b> en magasin, votre annonce dit {fmtXPF(p.price)}. Lequel est le bon ?</>
+          : <><b>{pers(c.price)}</b> {c.price > 1 ? "trouvent" : "trouve"} que le prix en magasin n'est pas {fmtXPF(p.price)}. Le prix est-il à corriger ?</>}</span>
         <div className="pchk-btns">
-          {!stockOnly && (seen ? <Btn size="sm" onClick={() => { onUpdate((x) => { x.price = seen; }, `Prix corrigé : ${fmtXPF(seen)}`); checksApi.done(p.id, ["price"]); }}>Mettre {fmtXPF(seen)}</Btn>
-            : <Btn size="sm" icon={Pencil} onClick={() => go("publish", { id: p.id })}>Corriger le prix</Btn>)}
-          <Btn size="sm" variant="ghost" onClick={() => checksApi.done(p.id, ["price"])}>Le prix est bon</Btn>
+          {!stockOnly && (seen ? <Btn size="sm" onClick={() => { onUpdate((x) => { x.price = seen; }, `Prix corrigé : ${fmtXPF(seen)}`); checksApi.done(p.id, ["price"]); }}>Passer à {fmtXPF(seen)}</Btn>
+            : <Btn size="sm" icon={Pencil} onClick={() => go("publish", { id: p.id })}>Oui, corriger</Btn>)}
+          <Btn size="sm" variant="outline" onClick={() => checksApi.done(p.id, ["price"])}>{seen ? `Garder ${fmtXPF(p.price)}` : "Non, il est bon"}</Btn>
         </div>
       </div>);
   }
