@@ -6,7 +6,7 @@
 // Anti-abus côté serveur : un retour par client, par produit et par jour ; 20 par jour ; pas sur son propre commerce.
 import React, { useEffect, useState } from "react";
 import { PackageCheck, PackageX, Tag, Store, Check, Trash2, Info, Pencil } from "lucide-react";
-import { fmtXPF, fmtRel, Merchant, Product } from "./data";
+import { fmtXPF, fmtRel, Merchant, Product, isSoon } from "./data";
 import { useStore, myMerchants } from "./store";
 import { sb } from "./backend";
 import { useNav } from "./nav";
@@ -175,7 +175,7 @@ export function checksFor(list: Check[], p: Product): ProductChecks | null {
   return r;
 }
 // Un retour demande un geste quand il contredit l'annonce (épuisé alors qu'annoncé en stock, et inversement) ou signale un prix
-export const needsAction = (c: ProductChecks | null, p: Product) => !!c && ((c.out > 0 && p.status !== "out") || (c.in > 0 && (p.status === "out" || p.status === "soon")) || c.price > 0);
+export const needsAction = (c: ProductChecks | null, p: Product) => !!c && ((c.out > 0 && p.status !== "out") || (c.in > 0 && (p.status === "out" || isSoon(p))) || c.price > 0);
 
 const mostCommon = (a: number[]) => { const n: Record<number, number> = {}; a.forEach((x) => (n[x] = (n[x] || 0) + 1)); return a.length ? Number(Object.entries(n).sort((x, y) => y[1] - x[1])[0][0]) : 0; };
 const pers = (n: number) => (n > 1 ? `${n} clients` : "Un client");
@@ -191,14 +191,14 @@ export function PostChecks({ p, c, stockOnly, onUpdate }: { p: Product; c: Produ
         <Btn size="sm" variant="outline" onClick={() => { onUpdate(() => {}, "Annonce confirmée : toujours en stock"); checksApi.done(p.id, ["out", "in"]); }}>Il en reste</Btn>
       </div>
     </div>);
-  if (c.in > 0 && (p.status === "out" || p.status === "soon")) lines.push(
+  if (c.in > 0 && (p.status === "out" || isSoon(p))) lines.push(
     <div key="in" className="pchk-line is-ok">
       <PackageCheck size={15} /><span><b>{pers(c.in)}</b> {c.in > 1 ? "l'ont" : "l'a"} vu en rayon alors qu'il est annoncé {p.status === "out" ? "épuisé" : "bientôt disponible"}. Si c'est le cas, mettez à jour le stock ci-dessous.</span>
       <div className="pchk-btns">
         <Btn size="sm" variant="outline" onClick={() => checksApi.done(p.id, ["in"])}>Ignorer</Btn>
       </div>
     </div>);
-  if (c.in > 0 && p.status !== "out" && p.status !== "soon" && !(c.out > 0)) lines.push(
+  if (c.in > 0 && p.status !== "out" && !isSoon(p) && !(c.out > 0)) lines.push(
     <div key="conf" className="pchk-line is-ok"><PackageCheck size={15} /><span>Vu en rayon par <b>{c.in > 1 ? `${c.in} clients` : "un client"}</b> {fmtRel(c.last)}.</span></div>);
   if (c.price > 0) {
     const seen = mostCommon(c.prices);

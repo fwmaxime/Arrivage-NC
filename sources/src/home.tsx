@@ -4,7 +4,7 @@ import {
   Search, MapPin, X, ArrowUpRight, Sparkles, Store, Tag, Clock, BellRing, ChevronRight, ChevronDown, PackageCheck, Zap, CalendarClock, Shirt,
   TrendingUp, FlaskConical, Package, CornerDownLeft, Flame, UtensilsCrossed, Megaphone,
 } from "lucide-react";
-import { CATEGORIES, COMMUNES, catById, fmtXPF, norm, Product } from "./data";
+import { CATEGORIES, COMMUNES, catById, fmtXPF, norm, Product, isSoon, arrivesIn, ncOpts } from "./data";
 import { useStore } from "./store";
 import { useNav } from "./nav";
 import { useCatalog, ProductCard, MerchantCard, popularity, PriceTag } from "./consumer";
@@ -62,7 +62,7 @@ export function SmartSearch({ big, autoFocus, onDone, initial = "", initialScope
     if (sugg.cats.length) items.push({ group: "Catégories", list: sugg.cats.map((c) => ({ key: "c" + c.id, run: () => { finish(); go("explore", { cat: c.id }); }, node: <><span className="sg-cat" style={{ background: c.tint }}><c.icon size={15} /></span><span className="sg-main"><Hl text={c.label} q={q} /></span><em>Catégorie</em></> })) });
     if (sugg.brands.length) items.push({ group: "Marques", list: sugg.brands.map((b) => ({ key: "b" + b.name, run: () => submit(b.name, "products"), node: <><span className="sg-mono">{b.name.slice(0, 2).toUpperCase()}</span><span className="sg-main"><Hl text={b.name} q={q} /></span><em>{b.prods.length} produit{b.prods.length > 1 ? "s" : ""} · {b.shops} commerce{b.shops > 1 ? "s" : ""}</em></> })) });
     if (sugg.shops.length) items.push({ group: "Commerces", list: sugg.shops.map((m) => ({ key: "m" + m.id, run: () => { finish(); go("merchant", { id: m.id }); }, node: <><MerchantLogo m={m} size={28} /><span className="sg-main"><Hl text={m.name} q={q} /><small>{m.tagline}</small></span><em><MapPin size={11} /> {m.commune}</em></> })) });
-    if (sugg.products.length) items.push({ group: "Produits", list: sugg.products.map((p) => { const m = s.merchants.find((x) => x.id === p.merchantId); return { key: "p" + p.id, run: () => { pushRecent(q); finish(); go("product", { id: p.id }); }, node: <><span className="sugg-thumb"><ProductVisual p={p} /></span><span className="sg-main"><Hl text={p.name} q={q} /><small>{m?.name} · {m?.commune}{!inStock(p) ? (p.status === "soon" ? " · bientôt" : " · épuisé") : ""}</small></span><em className="sg-price">{fmtXPF(p.price)}</em></> }; }) });
+    if (sugg.products.length) items.push({ group: "Produits", list: sugg.products.map((p) => { const m = s.merchants.find((x) => x.id === p.merchantId); return { key: "p" + p.id, run: () => { pushRecent(q); finish(); go("product", { id: p.id }); }, node: <><span className="sugg-thumb"><ProductVisual p={p} /></span><span className="sg-main"><Hl text={p.name} q={q} /><small>{m?.name} · {m?.commune}{!inStock(p) ? (isSoon(p) ? " · bientôt" : " · épuisé") : ""}</small></span><em className="sg-price">{fmtXPF(p.price)}</em></> }; }) });
   } else if (recent.length) {
     items.push({ group: "Recherches récentes", list: recent.map((x) => ({ key: "r" + x, run: () => submit(x), node: <><Clock size={16} className="sg-ico" /><span className="sg-main">{x}</span></> })) });
   }
@@ -148,7 +148,7 @@ function Spotlight({ list }: { list: Product[] }) {
               <span className="spot-thumb"><ProductVisual p={p} />{p.deal && dealBadge(p) && <em>{dealBadge(p)}</em>}</span>
               <span className="spot-txt">
                 <b>{p.name}</b>
-                <small>{m?.name} · {m?.commune}</small>
+                <small>{arrivesIn(p.arrivedAt) && !p.deal ? <em className="spot-soon">{arrivesIn(p.arrivedAt)} · </em> : null}{m?.name} · {m?.commune}</small>
                 <span className="spot-foot"><PriceTag p={p} />{p.sponsored ? <i>Sponsorisé</i> : p.deal ? <i className="is-deal">{dealWhen(p)}</i> : null}</span>
               </span>
             </button>
@@ -170,12 +170,14 @@ export function Home() {
   const local = (p: Product) => !commune || mOf(p.merchantId)?.commune === commune;
   const activeM = s.merchants.filter((m) => m.status === "active");
 
-  const recent = useMemo(() => cat.filter((p) => inStock(p)).sort((a, b) => Number(local(b)) - Number(local(a)) || +new Date(b.publishedAt) - +new Date(a.publishedAt)).slice(0, 12), [cat, commune]);
-  const soon = useMemo(() => cat.filter((p) => p.status === "soon").sort((a, b) => +new Date(a.arrivedAt) - +new Date(b.arrivedAt)).slice(0, 10), [cat]);
+  // Un arrivage annoncé pour plus tard remonte en tête le jour où il arrive
+  const freshAt = (p: Product) => Math.max(+new Date(p.publishedAt), Math.min(+new Date(p.arrivedAt) || 0, Date.now()));
+  const recent = useMemo(() => cat.filter((p) => inStock(p)).sort((a, b) => Number(local(b)) - Number(local(a)) || freshAt(b) - freshAt(a)).slice(0, 12), [cat, commune]);
+  const soon = useMemo(() => cat.filter(isSoon).sort((a, b) => +new Date(a.arrivedAt) - +new Date(b.arrivedAt)).slice(0, 10), [cat]);
   const popular = useMemo(() => cat.filter(inStock).sort((a, b) => popularity(b, s.favorites) - popularity(a, s.favorites)).slice(0, 8), [cat, s.favorites]);
   const brands = useMemo(() => brandsOf(cat).slice(0, 12), [cat]);
   const shops = useMemo(() => [...activeM].sort((a, b) => Number(b.commune === commune) - Number(a.commune === commune) || Number(s.follows.includes(b.id)) - Number(s.follows.includes(a.id)) || b.followersBase - a.followersBase).slice(0, 8), [activeM, commune, s.follows]);
-  const todayN = cat.filter((p) => inStock(p) && Date.now() - +new Date(p.publishedAt) < 36 * 3600e3).length;
+  const todayN = cat.filter((p) => inStock(p) && Date.now() - freshAt(p) < 36 * 3600e3).length;
   const stockN = cat.filter(inStock).length;
   const ideas = useMemo(() => {
     const top = Object.entries(s.searchLog).sort((a, b) => b[1] - a[1]).map(([k]) => k);
@@ -324,9 +326,9 @@ export function Home() {
               const m = mOf(p.merchantId);
               return (
                 <button key={p.id} className="soon" onClick={() => go("product", { id: p.id })}>
-                  <div className="soon-date"><span>{new Date(p.arrivedAt).toLocaleDateString("fr-FR", { weekday: "short" })}</span><strong>{new Date(p.arrivedAt).getDate()}</strong><span>{new Date(p.arrivedAt).toLocaleDateString("fr-FR", { month: "short" })}</span></div>
+                  <div className="soon-date"><span>{new Date(p.arrivedAt).toLocaleDateString("fr-FR", ncOpts({ weekday: "short" }))}</span><strong>{new Date(p.arrivedAt).toLocaleDateString("fr-FR", ncOpts({ day: "numeric" }))}</strong><span>{new Date(p.arrivedAt).toLocaleDateString("fr-FR", ncOpts({ month: "short" }))}</span></div>
                   <div className="soon-thumb"><ProductVisual p={p} /></div>
-                  <div className="soon-main"><strong>{p.name}</strong><span>{m?.name} · {m?.commune}</span></div>
+                  <div className="soon-main"><strong>{p.name}</strong><span>{m?.name} · {m?.commune}</span>{arrivesIn(p.arrivedAt) && <em className="soon-in">{arrivesIn(p.arrivedAt)}</em>}</div>
                   <span className="price">{fmtXPF(p.price)}</span>
                 </button>
               );

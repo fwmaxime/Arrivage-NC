@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { X, Check, Info, TriangleAlert, ImageOff } from "lucide-react";
-import { catById, Merchant, Product, statusLabel, statusText, daysSince } from "./data";
+import { catById, Merchant, Product, statusLabel, statusText, liveStatus } from "./data";
 import { useStore } from "./store";
 import { WORDMARK } from "./brand";
 
@@ -45,7 +45,7 @@ export function IconBtn({ icon: Icon, label, active, className, size = 18, ...re
 
 const STATUS_TONE: Record<string, string> = { today: "orange", new: "green", restock: "blue", soon: "violet", limited: "amber", out: "grey" };
 export function StatusPill({ status, small, at }: { status: string; small?: boolean; at?: string }) {
-  const live = at && status === "today" && daysSince(at) >= 1 ? "new" : status;
+  const live = at ? liveStatus({ status: status as any, arrivedAt: at }) : status;
   return <span className={cx("pill", `pill-${STATUS_TONE[live] || "grey"}`, small && "pill-sm")}><i />{statusText(status, at)}</span>;
 }
 

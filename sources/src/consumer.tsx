@@ -3,7 +3,7 @@ import {
   Search, MapPin, Bell, User, Heart, ChevronRight, ChevronLeft, SlidersHorizontal, X, Store, Clock, Phone, Mail,
   Navigation, Share2, BellRing, Flag, Plus, Pencil, Trash2, Copy, Check, Calendar, Package, BadgeCheck, Info, ArrowUpRight, RotateCcw, Megaphone, Palette, ShoppingBag, Shirt, Sparkles, Tag, Flame, Timer, UtensilsCrossed,
 } from "lucide-react";
-import { CATEGORIES, COMMUNES, STATUSES, liveStatus, daysSince, catById, fmtXPF, fmtNum, fmtRel, fmtDate, fmtDateLong, norm, Product, Merchant, Status, buyLink } from "./data";
+import { CATEGORIES, COMMUNES, STATUSES, liveStatus, isSoon, daysSince, catById, fmtXPF, fmtNum, fmtRel, fmtDate, fmtDateLong, norm, Product, Merchant, Status, buyLink } from "./data";
 import { useStore, alertMatches, Alert, productHay, newId } from "./store";
 import { matchScore, correct, termScore, indexOf, words as qWords } from "./search";
 import { useNav } from "./nav";
@@ -53,7 +53,7 @@ export function ProductCard({ p, compact }: { p: Product; compact?: boolean }) {
   const { go } = useNav();
   const m = useMerchant(p.merchantId);
   const c = catById(p.category);
-  const isSoon = p.status === "soon";
+  const soon = isSoon(p);
   return (
     <article className={cx("pcard", compact && "pcard-compact", p.status === "out" && "is-out")} onClick={() => go("product", { id: p.id })} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && go("product", { id: p.id })}>
       <div className="pcard-media">
@@ -70,7 +70,7 @@ export function ProductCard({ p, compact }: { p: Product; compact?: boolean }) {
         <div className="pcard-merchant">{m?.name}{m?.verified && <BadgeCheck size={13} className="verified" />}</div>
         <div className="pcard-foot">
           <PriceTag p={p} />
-          <span className="pcard-meta">{p.deal ? <><Timer size={12} />{dealWhen(p)}</> : <><MapPin size={12} />{m?.commune} · {isSoon ? "prévu " + fmtRel(p.arrivedAt) : fmtRel(p.publishedAt)}</>}</span>
+          <span className="pcard-meta">{p.deal ? <><Timer size={12} />{dealWhen(p)}</> : <><MapPin size={12} />{m?.commune} · {soon ? "prévu le " + fmtDate(p.arrivedAt) : fmtRel(p.publishedAt)}</>}</span>
         </div>
       </div>
     </article>
@@ -186,10 +186,10 @@ export function Explore({ params }: any) {
       if (f.statuses.length && !f.statuses.includes(liveStatus(p))) return false;
       if (!priceErr && min != null && p.price < min) return false;
       if (!priceErr && max != null && p.price > max) return false;
-      if (f.onlyNew && !(["today", "new"].includes(p.status) && daysSince(p.arrivedAt) <= 7)) return false;
+      if (f.onlyNew && !(["today", "new"].includes(liveStatus(p)) && daysSince(p.arrivedAt) <= 7)) return false;
       if (f.tryOn && !p.tryOn) return false;
       if (f.deals && !p.deal) return false;
-      if (f.inStock && (p.status === "out" || p.status === "soon")) return false;
+      if (f.inStock && (p.status === "out" || isSoon(p))) return false;
       if (f.date !== "all") {
         const lim = { "24h": 1, "7d": 7, "30d": 30 }[f.date as "24h"] * 864e5;
         if (Date.now() - +new Date(p.publishedAt) > lim) return false;
@@ -475,8 +475,8 @@ export function ProductPage({ params }: any) {
           </div>
 
           <dl className="facts">
-            <div><dt>Disponibilité déclarée</dt><dd>{p.status === "soon" ? "Bientôt disponible" : p.status === "out" ? "Épuisé" : p.qty ? `${p.qty} ${isRestoProduct(p) ? "part" : "unité"}${p.qty > 1 ? "s" : ""} ${isRestoProduct(p) ? "prévues" : "en stock"}` : isRestoProduct(p) ? "Disponible" : "En stock"}</dd></div>
-            {!p.deal && <div><dt>{p.status === "soon" ? "Arrivage prévu" : "Dernier arrivage"}</dt><dd>{fmtDateLong(p.arrivedAt)}</dd></div>}
+            <div><dt>Disponibilité déclarée</dt><dd>{isSoon(p) ? "Bientôt disponible" : p.status === "out" ? "Épuisé" : p.qty ? `${p.qty} ${isRestoProduct(p) ? "part" : "unité"}${p.qty > 1 ? "s" : ""} ${isRestoProduct(p) ? "prévues" : "en stock"}` : isRestoProduct(p) ? "Disponible" : "En stock"}</dd></div>
+            {!p.deal && <div><dt>{isSoon(p) ? "Arrivage prévu" : "Dernier arrivage"}</dt><dd>{fmtDateLong(p.arrivedAt)}</dd></div>}
             <div><dt>Mise à jour</dt><dd>{fmtRel(p.updatedAt)}</dd></div>
             <div><dt>Point de vente</dt><dd>{p.store || m.stores[0]}</dd></div>
             {p.tryOn && <div className="facts-wide"><dt>Essayage</dt><dd><span className="tryon-ok"><Shirt size={14} /> Essayable en magasin</span></dd></div>}
@@ -703,7 +703,7 @@ export function FavoritesPage({ params }: any = {}) {
   const [tab, setTab] = useState(params?.tab || "products");
   const favs = s.favorites.map((id) => s.products.find((p) => p.id === id)).filter(Boolean) as Product[];
   const follows = s.merchants.filter((m) => s.follows.includes(m.id));
-  const upcoming = s.products.filter((p) => p.state === "published" && p.status === "soon" && (s.favorites.includes(p.id) || s.follows.includes(p.merchantId)));
+  const upcoming = s.products.filter((p) => p.state === "published" && isSoon(p) && (s.favorites.includes(p.id) || s.follows.includes(p.merchantId)));
   const actives = s.alerts.filter((a) => a.active);
   return (
     <div className="page">
@@ -785,7 +785,7 @@ export function MerchantPage({ params }: any) {
   // Rayons : raccourcis en haut de la fiche pour n'afficher qu'une partie des produits
   const rayons = [
     ...(all.some((p) => p.deal) ? [{ v: "promos", l: m.categories.includes("restauration" as any) ? "À la carte" : "Promos" }] : []),
-    ...(all.some((p) => p.status === "soon") ? [{ v: "soon", l: "Bientôt" }] : []),
+    ...(all.some(isSoon) ? [{ v: "soon", l: "Bientôt" }] : []),
     ...Array.from(new Set(all.map((p) => p.category))).map((c) => ({ v: "c:" + c, l: catById(c).label, icon: catById(c).icon })),
   ];
   const showRayons = all.length >= 4 && rayons.length >= 2;
@@ -793,8 +793,8 @@ export function MerchantPage({ params }: any) {
   const prods = rayon.startsWith("c:") ? all.filter((p) => p.category === rayon.slice(2)) : all;
   const only = (k: string) => rayon === "all" || rayon.startsWith("c:") || rayon === k;
   const deals = prods.filter((p) => p.deal).sort((a, b) => +new Date(a.deal!.startAt) - +new Date(b.deal!.startAt));
-  const latest = prods.filter((p) => p.status !== "soon" && !p.deal).sort((a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt));
-  const next = prods.filter((p) => p.status === "soon");
+  const latest = prods.filter((p) => !isSoon(p) && !p.deal).sort((a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt));
+  const next = prods.filter(isSoon);
   const followers = m.followersBase + (s.follows.includes(m.id) ? 1 : 0);
   return (
     <div className="page">
