@@ -21,3 +21,10 @@ export const CAT_ART: Record<string, string> = {
   hightech, gaming, telephonie, mode, sneakers, maison, auto, bricolage,
   alimentation, beaute, sport, nautisme, electromenager, loisirs, restauration,
 };
+
+// Couleur du halo derrière chaque illustration (reprend sa couleur dominante).
+export const CAT_GLOW: Record<string, string> = {
+  hightech: "#38BDF8", gaming: "#8B5CF6", telephonie: "#6366F1", mode: "#22C55E", sneakers: "#A78BFA",
+  maison: "#3B82F6", auto: "#EF4444", bricolage: "#B45309", alimentation: "#F59E0B", beaute: "#EC4899",
+  sport: "#3B82F6", nautisme: "#0EA5E9", electromenager: "#64748B", loisirs: "#84CC16", restauration: "#A78BFA",
+};

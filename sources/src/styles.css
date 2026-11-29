@@ -1568,10 +1568,16 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px 
 .cat2-ico { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #0C253F; }
 .cat2-l { font-weight: 600; font-size: 13.5px; line-height: 1.2; }
 .cat2-n { font-size: 12px; color: var(--muted); }
-.cat2-art { width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .16)); transition: transform .18s; }
-.cat2:hover .cat2-art { transform: scale(1.06) rotate(-3deg); }
+/* Tuiles avec illustration 3D : fond teinté de la couleur de l'illustration, halo derrière, libellé en Inter Tight */
+.cat2.has-art { gap: 10px; padding: 18px 10px 16px; background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--glow) 16%, transparent), transparent 70%), var(--surface); border-color: color-mix(in srgb, var(--glow) 22%, var(--line)); }
+.cat2.has-art:hover { border-color: color-mix(in srgb, var(--glow) 45%, var(--line)); box-shadow: 0 12px 30px -12px color-mix(in srgb, var(--glow) 55%, transparent); }
+.cat2-stage { position: relative; width: 72px; height: 72px; display: grid; place-items: center; }
+.cat2-stage::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--glow) 38%, transparent) 0%, transparent 70%); filter: blur(6px); }
+.cat2-art { position: relative; width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .2)); transition: transform .25s cubic-bezier(.3, 1.5, .5, 1); }
+.cat2:hover .cat2-art { transform: translateY(-3px) scale(1.08) rotate(-4deg); }
+.cat2.has-art .cat2-l { font-family: var(--f-display); font-weight: 700; font-size: 14px; letter-spacing: -.01em; }
 @media (max-width: 1100px) { .cats2 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .cats2 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .cat2 { padding: 12px 4px 10px; border: 0; background: transparent; } .cat2:hover { box-shadow: none; } .cat2-ico { width: 52px; height: 52px; } .cat2-art { width: 54px; height: 54px; } .cat2-l { font-size: 12px; } .cat2-n { font-size: 11px; } }
+@media (max-width: 700px) { .cats2 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .cat2 { padding: 12px 4px 10px; border: 0; background: transparent; } .cat2:hover { box-shadow: none; } .cat2-ico { width: 52px; height: 52px; } .cat2.has-art { padding: 6px 2px 8px; gap: 7px; background: transparent; border: 0; } .cat2.has-art:hover { box-shadow: none; } .cat2-stage { width: 68px; height: 68px; border-radius: 20px; background: radial-gradient(110% 110% at 50% 20%, color-mix(in srgb, var(--glow) 24%, var(--surface)), color-mix(in srgb, var(--glow) 8%, var(--surface))); border: 1px solid color-mix(in srgb, var(--glow) 25%, var(--line)); } .cat2-stage::before { display: none; } .cat2-art { width: 52px; height: 52px; } .cat2.has-art .cat2-l { font-size: 12px; } .cat2-l { font-size: 12px; } .cat2-n { font-size: 11px; } }
 
 /* Marques */
 .brands2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
