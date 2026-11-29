@@ -12,6 +12,7 @@
 --   des comptes sont vidés (ils pointaient vers des annonces effacées).
 -- Le bouton garde : tous les comptes (les commerçants redeviennent clients), les comptes admin,
 --   les alertes des clients, les réglages et les catégories.
+-- (« where true » : Supabase refuse un effacement sans condition.)
 -- Les photos déjà envoyées restent dans le stockage (sans effet sur le site).
 -- =====================================================================
 
@@ -23,18 +24,18 @@ begin
   if confirmation is distinct from 'REMETTRE A ZERO' then raise exception 'Confirmation incorrecte'; end if;
   select count(*) into n_m from merchants;
   select count(*) into n_p from products;
-  if to_regclass('public.product_checks') is not null then execute 'delete from public.product_checks'; end if;
-  if to_regclass('public.wanted') is not null then execute 'delete from public.wanted'; end if;
-  delete from reports;
-  delete from reviews;
-  delete from reservations;
-  delete from staff;
-  delete from products;
-  delete from daily_stats;
-  delete from searches;
-  delete from merchants;
-  delete from activity;
-  update user_state set data = data || '{"favorites":[],"follows":[],"notifications":[],"searchLog":{},"currentMerchant":"","actAs":null}'::jsonb;
+  if to_regclass('public.product_checks') is not null then execute 'delete from public.product_checks where true'; end if;
+  if to_regclass('public.wanted') is not null then execute 'delete from public.wanted where true'; end if;
+  delete from reports where true;
+  delete from reviews where true;
+  delete from reservations where true;
+  delete from staff where true;
+  delete from products where true;
+  delete from daily_stats where true;
+  delete from searches where true;
+  delete from merchants where true;
+  delete from activity where true;
+  update user_state set data = data || '{"favorites":[],"follows":[],"notifications":[],"searchLog":{},"currentMerchant":"","actAs":null}'::jsonb where true;
   perform set_config('arrivage.sys', '1', true);
   update profiles set role = 'client' where role = 'merchant';
   perform set_config('arrivage.sys', '0', true);
