@@ -600,6 +600,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (error) return /could not find|does not exist|schema cache/i.test(error.message) ? "La remise à zéro n'est pas encore activée : lancez le script remise-a-zero.sql dans Supabase." : error.message;
     setS((x) => ({ ...x, favorites: [], follows: [], notifications: [], searchLog: {}, currentMerchant: "", actAs: null }));
     try { localStorage.removeItem(LOCAL_KEY); } catch {}
+    try { localStorage.removeItem("arrivage-recent-searches"); localStorage.removeItem("arrivage-vus"); } catch {} // recherches récentes et « Vus récemment » de cet appareil
     await loadAll(cur.current.me);
     return null;
   };
