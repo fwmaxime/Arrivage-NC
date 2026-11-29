@@ -4,6 +4,7 @@ import {
   Search, MapPin, X, ArrowUpRight, Sparkles, Store, Tag, Clock, BellRing, ChevronRight, ChevronDown, PackageCheck, Zap, CalendarClock, Shirt,
   TrendingUp, FlaskConical, Package, CornerDownLeft, Flame, UtensilsCrossed, Megaphone,
 } from "lucide-react";
+import { CAT_ART, CAT_GLOW } from "./catart";
 import { CATEGORIES, COMMUNES, catById, fmtXPF, norm, Product, isSoon, arrivesIn, ncOpts } from "./data";
 import { useStore } from "./store";
 import { useNav } from "./nav";
@@ -280,10 +281,10 @@ export function Home() {
           {CATEGORIES.filter((c) => s.categories.find((x) => x.id === c.id)?.active).map((c) => {
             const n = cat.filter((p) => p.category === c.id).length;
             return (
-              <button key={c.id} className={cx("cat2", !n && "is-zero")} onClick={() => go("explore", { cat: c.id })}>
-                <span className="cat2-ico" style={{ background: c.tint }}><c.icon size={22} strokeWidth={1.7} /></span>
-                <span className="cat2-l">{c.label}</span>
-                <span className="cat2-n">{n ? `${n} produit${n > 1 ? "s" : ""}` : "Bientôt"}</span>
+              <button key={c.id} className={cx("cat2", !n && "is-zero", CAT_ART[c.id] && "has-art")} style={CAT_GLOW[c.id] ? ({ "--glow": CAT_GLOW[c.id] } as any) : undefined} onClick={() => go("explore", { cat: c.id })}>
+                {CAT_ART[c.id] ? <span className="cat2-stage"><img className="cat2-art" src={CAT_ART[c.id]} alt="" width={64} height={64} decoding="async" /></span> : <span className="cat2-ico" style={{ background: c.tint }}><c.icon size={22} strokeWidth={1.7} /></span>}
+                <span className="cat2-l">{c.label.replace("Électroménager", "Électro\u00ADménager")}</span>
+                {n > 0 && <span className="cat2-n">{n} produit{n > 1 ? "s" : ""}</span>}
               </button>
             );
           })}

@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 OUT="${1:-dist/index.html}"
-npx esbuild src/app.tsx --bundle --minify --format=iife --define:process.env.NODE_ENV='"production"' --outfile=dist/app.js --jsx=automatic --log-level=warning
+npx esbuild src/app.tsx --bundle --minify --format=iife --define:process.env.NODE_ENV='"production"' --outfile=dist/app.js --jsx=automatic --loader:.webp=dataurl --log-level=warning
 OUT="$OUT" node -e '
 const fs=require("fs");
 let js=fs.readFileSync("dist/app.js","utf8").replace(/<\/script/gi,"<\\/script").replace(/<!--/g,"<\\!--");
