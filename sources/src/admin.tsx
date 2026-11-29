@@ -121,6 +121,7 @@ export function AdminMerchants({ embedded }: { embedded?: boolean }) {
   const { s, mutate, toast, log } = useStore();
   const { go } = useNav();
   const [q, setQ] = useState("");
+  const [del, setDel] = useState<{ kind: "merchant"; id: string; name: string; extra?: string } | null>(null);
   const list = s.merchants.filter((m) => (m.status === "active" || m.status === "suspended") && (!q || norm(m.name + m.commune).includes(norm(q))));
   const upd = (id: string, fn: (m: any) => void, msg: string) => { mutate((d) => { const m = d.merchants.find((x) => x.id === id)!; fn(m); log(d, msg, "admin"); }); toast(msg); };
   return (
@@ -145,12 +146,14 @@ export function AdminMerchants({ embedded }: { embedded?: boolean }) {
                   {m.status === "active"
                     ? <Btn size="sm" variant="ghost" icon={Ban} onClick={() => upd(m.id, (x) => (x.status = "suspended"), `${m.name} suspendu : ses publications sont retirées du catalogue`)}>Suspendre</Btn>
                     : <Btn size="sm" variant="ghost" icon={Check} onClick={() => upd(m.id, (x) => (x.status = "active"), `${m.name} réactivé`)}>Réactiver</Btn>}
+                  <IconBtn icon={Trash2} label="Supprimer le commerce" onClick={() => { const n = s.products.filter((p) => p.merchantId === m.id).length; setDel({ kind: "merchant", id: m.id, name: m.name, extra: n ? `${n} annonce(s) seront supprimées avec lui.` : undefined }); }} />
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <AdminDeleteModal target={del} onClose={() => setDel(null)} />
     </div>
   );
 }
