@@ -46,18 +46,37 @@ export const statusLabel = (s: string) => STATUSES.find((x) => x.id === s)?.labe
 
 // Statuts qui vieillissent tout seuls : « Arrivé aujourd'hui » devient « Arrivé hier », « Arrivé il y a 3 jours »…
 // Calculé à l'affichage à partir de la date d'arrivage : rien à faire côté commerçant ni côté serveur.
-const dayStart = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
-export const daysSince = (iso: string) => Math.round((dayStart(new Date()) - dayStart(new Date(iso))) / 864e5);
+// Les jours sont comptés à l'heure de Nouméa (Pacific/Noumea), quel que soit le fuseau de l'appareil.
+export const NC_TZ = "Pacific/Noumea";
+let ncFmt: Intl.DateTimeFormat | null = null;
+// Jour calendaire à Nouméa, au format AAAA-MM-JJ
+export const ncDay = (d: string | number | Date = Date.now()) => {
+  const x = new Date(d);
+  try { return (ncFmt ||= new Intl.DateTimeFormat("en-CA", { timeZone: NC_TZ, year: "numeric", month: "2-digit", day: "2-digit" })).format(x); }
+  catch { return new Date(x.getTime() + 11 * 3600e3).toISOString().slice(0, 10); } // Nouméa = UTC+11, sans heure d'été
+};
+// Date choisie dans un formulaire (AAAA-MM-JJ) → 8 h du matin à Nouméa
+export const ncMorning = (day: string) => new Date(day + "T08:00:00+11:00").toISOString();
+const dayNum = (day: string) => Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) / 864e5;
+export const daysSince = (iso: string) => dayNum(ncDay()) - dayNum(ncDay(iso));
 const ago = (n: number) => n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : n < 7 ? `il y a ${n} jours` : n < 30 ? `il y a ${Math.floor(n / 7)} semaine${n >= 14 ? "s" : ""}` : n < 365 ? `il y a ${Math.floor(n / 30)} mois` : "il y a plus d'un an";
-// Statut réel du moment (pour les filtres et les couleurs) : un arrivage « du jour » devient « nouvel arrivage » dès le lendemain.
-export const liveStatus = (p: { status: Status; arrivedAt: string }): Status => (p.status === "today" && daysSince(p.arrivedAt) >= 1 ? "new" : p.status);
+// Arrivage daté dans le futur (demain ou plus tard), quel que soit le statut choisi : affiché « Arrive dans N jours » jusqu'au jour J
+export const isUpcoming = (p: { status: Status; arrivedAt: string; deal?: unknown }) => !p.deal && p.status !== "out" && !!p.arrivedAt && !isNaN(+new Date(p.arrivedAt)) && daysSince(p.arrivedAt) < 0;
+// Pas encore en magasin : statut « Bientôt disponible », ou arrivage daté dans le futur
+export const isSoon = (p: { status: Status; arrivedAt: string; deal?: unknown }) => p.status === "soon" || isUpcoming(p);
+// Statut réel du moment (pour les filtres et les couleurs) : un arrivage daté de demain est « bientôt disponible » jusqu'au jour J,
+// puis reprend le statut choisi ; un arrivage « du jour » devient « nouvel arrivage » dès le lendemain.
+export const liveStatus = (p: { status: Status; arrivedAt: string; deal?: unknown }): Status => (isUpcoming(p) ? "soon" : p.status === "today" && daysSince(p.arrivedAt) >= 1 ? "new" : p.status);
+// « Arrive demain », « Arrive dans 3 jours » (vide si l'arrivage n'est pas dans le futur)
+export const arrivesIn = (arrivedAt: string) => { const n = -daysSince(arrivedAt); return n === 1 ? "Arrive demain" : n > 1 ? `Arrive dans ${n} jours` : ""; };
 export function statusText(status: string, arrivedAt?: string) {
   if (!arrivedAt || isNaN(+new Date(arrivedAt))) return statusLabel(status);
   const n = daysSince(arrivedAt);
+  if (n < 0 && status !== "out") return arrivesIn(arrivedAt);
   switch (status) {
     case "today": case "new": return n <= 0 ? "Arrivé aujourd'hui" : "Arrivé " + ago(n);
     case "restock": return n <= 0 ? "Réassort aujourd'hui" : "Réassort " + ago(n);
-    case "soon": return n === 0 ? "Arrive aujourd'hui" : n === -1 ? "Arrive demain" : n < 0 ? `Arrive dans ${-n} jours` : "Arrivage annoncé, à confirmer";
+    case "soon": return n === 0 ? "Arrive aujourd'hui" : "Arrivage annoncé, à confirmer";
     default: return statusLabel(status);
   }
 }
@@ -104,8 +123,10 @@ export interface Product {
 export interface DemandItem { query: string; category: CategoryId; searches: number; alerts: number; avgBudget: number; communes: Record<string, number>; trend: number }
 export const fmtXPF = (n: number) => Math.round(n || 0).toLocaleString("fr-FR").replace(/ | /g, " ") + " F";
 export const fmtNum = (n: number) => Math.round(n || 0).toLocaleString("fr-FR");
-export const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-export const fmtDateLong = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+const tzOk = (() => { try { new Date().toLocaleDateString("fr-FR", { timeZone: NC_TZ }); return true; } catch { return false; } })();
+export const ncOpts = (o: Intl.DateTimeFormatOptions): Intl.DateTimeFormatOptions => (tzOk ? { ...o, timeZone: NC_TZ } : o);
+export const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", ncOpts({ day: "numeric", month: "short" }));
+export const fmtDateLong = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", ncOpts({ weekday: "long", day: "numeric", month: "long" }));
 export function fmtRel(iso: string) {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000;
   if (diff < 0) {

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { CreditCard, Lock, Check, Store, Clock, MapPin, ShoppingBag, PackageCheck, XCircle, Info, Minus, Plus, Copy, ShieldCheck, ArrowRight, Receipt, Undo2, KeyRound, Shirt, Star } from "lucide-react";
-import { fmtXPF, fmtRel, fmtDateLong, Product, Merchant } from "./data";
+import { fmtXPF, fmtRel, fmtDateLong, Product, Merchant, isSoon } from "./data";
 import { useStore, State, newId } from "./store";
 import { useNav } from "./nav";
 import { ReviewButton } from "./reviews";
@@ -22,7 +22,7 @@ const HOLD_DAYS = 3;
 const iso = (ms: number) => new Date(ms).toISOString();
 function code() { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let x = ""; for (let i = 0; i < 4; i++) x += a[Math.floor(Math.random() * a.length)]; return "AR-" + x; }
 
-const canReserve = (p: Product, m: Merchant) => !p.tryOn && p.state === "published" && m.status === "active" && p.status !== "out" && p.status !== "soon";
+const canReserve = (p: Product, m: Merchant) => !p.tryOn && p.state === "published" && m.status === "active" && p.status !== "out" && !isSoon(p);
 const maxQty = (p: Product) => Math.max(1, Math.min(5, p.qty ?? 5));
 
 // Restitue le stock d'une réservation annulée ou remboursée

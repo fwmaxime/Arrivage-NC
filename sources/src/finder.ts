@@ -1,5 +1,5 @@
 // Moteur de suggestions de la recherche (accueil + en-tête) : complétions, produits, marques, commerces, catégories.
-import { CATEGORIES, Merchant, Product, catById, norm } from "./data";
+import { CATEGORIES, Merchant, Product, catById, norm, isSoon } from "./data";
 import { productHay } from "./store";
 import { matchScore, correct, termScore, indexOf, words } from "./search";
 
@@ -19,7 +19,7 @@ export function brandsOf(cat: Product[]): Brand[] {
     .sort((a, b) => b.prods.length - a.prods.length || a.name.localeCompare(b.name));
 }
 
-export const inStock = (p: Product) => p.status !== "out" && p.status !== "soon";
+export const inStock = (p: Product) => p.status !== "out" && !isSoon(p);
 
 // Complétions façon moteur de recherche : « pla » → « playstation 5 pro »
 function completions(nq: string, cat: Product[], limit = 4) {

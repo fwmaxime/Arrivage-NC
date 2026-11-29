@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { DEAL_KINDS, OCCASIONS, DealKind, dealKind, dealState, dealWhen, dealBadge, dealTitle, isResto, presets, toLocalInput, RESTO_CAT } from "./deals";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, BarChart, Bar, Cell, PieChart, Pie } from "recharts";
-import { CATEGORIES, COMMUNES, STATUSES, PLANS, DemandItem, catById, planById, fmtXPF, fmtNum, fmtRel, fmtDate, norm, Product, Merchant, Status, PlanId, safeUrl } from "./data";
+import { CATEGORIES, COMMUNES, STATUSES, PLANS, DemandItem, catById, planById, fmtXPF, fmtNum, fmtRel, fmtDate, norm, Product, Merchant, Status, PlanId, safeUrl, isSoon, isUpcoming, arrivesIn, ncDay, ncMorning } from "./data";
 import { useStore, alertMatches, newId, tokens, productHay, myMerchants, myStaffRow } from "./store";
 import { useNav } from "./nav";
 import { WantedDashCard } from "./wanted";
@@ -207,13 +207,14 @@ function Locked({ title, onUpgrade, small }: any) {
 // ---------- Publications ----------
 // Annonce qui n'a pas bougé depuis 3 semaines : à vérifier (encore en stock ? à mettre à jour ?)
 const STALE_DAYS = 21;
-export const isStale = (p: Product) => p.state === "published" && p.status !== "out" && p.status !== "soon" && Date.now() - Math.max(+new Date(p.updatedAt), +new Date(p.arrivedAt || p.updatedAt)) > STALE_DAYS * 864e5;
+export const isStale = (p: Product) => p.state === "published" && p.status !== "out" && !isSoon(p) && Date.now() - Math.max(+new Date(p.updatedAt), +new Date(p.arrivedAt || p.updatedAt)) > STALE_DAYS * 864e5;
 
 // Stock en un geste depuis la liste : En stock / Stock limité / Épuisé
 function StockSwitch({ p, resto, onSet }: { p: Product; resto: boolean; onSet: (st: Status, msg: string) => void }) {
-  const cur = p.status === "out" ? "out" : p.status === "limited" ? "limited" : p.status === "soon" ? "" : "ok";
+  const soon = isSoon(p);
+  const cur = p.status === "out" ? "out" : soon ? "" : p.status === "limited" ? "limited" : "ok";
   const opts = [
-    { v: "ok", l: resto ? "Disponible" : "En stock", st: (cur === "ok" ? p.status : resto || p.status === "soon" ? "today" : "restock") as Status, msg: resto ? "Marqué disponible" : p.status === "soon" ? "Marqué comme arrivé" : "Marqué de nouveau en stock" },
+    { v: "ok", l: resto ? "Disponible" : "En stock", st: (cur === "ok" ? p.status : resto || soon ? "today" : "restock") as Status, msg: resto ? "Marqué disponible" : soon ? "Marqué comme arrivé" : "Marqué de nouveau en stock" },
     { v: "limited", l: resto ? "Dernières parts" : "Stock limité", st: "limited" as Status, msg: "Passé en stock limité" },
     { v: "out", l: "Épuisé", st: "out" as Status, msg: "Passé en rupture de stock" },
   ];
@@ -290,7 +291,7 @@ export function PostsPage({ params }: { params?: any } = {}) {
             </div>
             <div className="post-actions">
               {!stockOnly && (p.state === "draft" || p.state === "scheduled") && <Btn size="sm" icon={Send} onClick={() => publishNow(p)}>Publier</Btn>}
-              {p.state === "published" && <StockSwitch p={p} resto={resto} onSet={(st, msg) => (chk(p) && checksApi.done(p.id, ["in", "out"]), upd(p.id, (x) => { const back = (x.status === "out" || x.status === "limited" || x.status === "soon") && st !== "out" && st !== "limited"; x.status = st; if (back) x.arrivedAt = new Date().toISOString(); }, msg))} />}
+              {p.state === "published" && <StockSwitch p={p} resto={resto} onSet={(st, msg) => (chk(p) && checksApi.done(p.id, ["in", "out"]), upd(p.id, (x) => { const back = ((x.status === "out" || x.status === "limited" || isSoon(x)) && st !== "out" && st !== "limited") || (isUpcoming(x) && st === "limited"); x.status = st; if (back) x.arrivedAt = new Date().toISOString(); }, msg))} />}
               {!stockOnly && plan.can.sponsored && p.state === "published" && <Btn size="sm" variant="ghost" icon={Megaphone} onClick={() => upd(p.id, (x) => (x.sponsored = !x.sponsored), p.sponsored ? "Mise en avant retirée" : "Publication sponsorisée (simulation, sans paiement)")}>{p.sponsored ? "Retirer" : "Sponsoriser"}</Btn>}
               {!stockOnly && p.state === "published" && !p.deal && <Btn size="sm" variant="outline" icon={Flame} onClick={() => go("publish", { id: p.id, deal: 1 })}>Mettre en promo</Btn>}
               {!stockOnly && p.deal && dealState(p) === "ended" && <Btn size="sm" variant="outline" icon={RotateCcw} onClick={() => go("publish", { id: p.id, deal: 1, renew: 1 })}>Relancer</Btn>}
@@ -336,7 +337,7 @@ export function readImage(file: File): Promise<string> {
   });
 }
 
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const todayStr = () => ncDay(); // jour à Nouméa
 
 export function PublishPage({ params }: any) {
   const { s, mutate, toast, log, publish } = useStore();
@@ -357,7 +358,7 @@ export function PublishPage({ params }: any) {
   const blank = { name: String(pre.name || "").slice(0, 120), category: (CATEGORIES.some((c) => c.id === pre.category) ? pre.category : resto && params?.deal ? RESTO_CAT : me.categories[0]) as string, brand: String(pre.brand || ""), description: "", price: "", qty: "", images: [] as string[], arrived: todayStr(), status: "today" as Status, store: me.stores[0], tags: "", schedule: "", tryOn: false, buyUrl: "", deal: dealBlank };
   const [f, setF] = useState(() => editing ? {
     name: editing.name, category: editing.category, brand: editing.brand === "Sans marque" ? "" : editing.brand, description: editing.description, price: editing.price && !(params?.deal && !editing.deal) ? String(editing.price) : "", qty: editing.qty != null ? String(editing.qty) : "",
-    images: editing.images, arrived: editing.arrivedAt.slice(0, 10), status: editing.status, store: editing.store || me.stores[0], tags: editing.tags.join(", "), schedule: editing.scheduledAt ? editing.scheduledAt.slice(0, 16) : "", tryOn: !!editing.tryOn, buyUrl: editing.buyUrl || "",
+    images: editing.images, arrived: ncDay(editing.arrivedAt), status: editing.status, store: editing.store || me.stores[0], tags: editing.tags.join(", "), schedule: editing.scheduledAt ? editing.scheduledAt.slice(0, 16) : "", tryOn: !!editing.tryOn, buyUrl: editing.buyUrl || "",
     deal: dealFrom(editing),
   } : blank);
   const isRestoCat = f.category === RESTO_CAT;
@@ -376,7 +377,7 @@ export function PublishPage({ params }: any) {
 
   const build = (): Product => {
     const nowI = new Date().toISOString();
-    const arrived = f.status === "soon" ? new Date(f.arrived + "T08:00:00").toISOString() : (f.arrived === todayStr() ? nowI : new Date(f.arrived + "T08:00:00").toISOString());
+    const arrived = f.status !== "soon" && f.arrived === todayStr() ? nowI : ncMorning(f.arrived);
     return {
       ...(editing || { id: "p" + newId(), views: 0, favBase: 0, contacts: 0, alertHits: 0, sponsored: false, featured: false, createdAt: nowI, publishedAt: nowI, state: "draft", scheduledAt: null } as any),
       name: f.name.trim(), category: f.category as any, brand: f.brand.trim() || "Sans marque", description: f.description.trim() || "Aucune description fournie.",
@@ -469,7 +470,7 @@ export function PublishPage({ params }: any) {
             {!isRestoCat && <Field label="Marque" htmlFor="pf-brand"><input id="pf-brand" value={f.brand} onChange={(e) => set("brand", e.target.value)} placeholder="Ex. Sony" /></Field>}
             <Field label={dealOn && !isRestoCat ? "Prix promo (F CFP)" : "Prix (F CFP) *"} hint={dealOn ? "Facultatif si vous indiquez une remise" : undefined} error={err.price} htmlFor="pf-price"><input id="pf-price" inputMode="numeric" value={f.price} onChange={(e) => set("price", e.target.value.replace(/[^\d]/g, ""))} placeholder="Ex. 109990" /></Field>
             <Field label={isRestoCat ? "Nombre de parts" : "Quantité disponible"} hint="Facultatif" error={err.qty} htmlFor="pf-qty"><input id="pf-qty" inputMode="numeric" value={f.qty} onChange={(e) => set("qty", e.target.value.replace(/[^\d]/g, ""))} placeholder="Ex. 8" /></Field>
-            {!dealOn && <Field label={f.status === "soon" ? "Date d'arrivage prévue" : "Date d'arrivage"} error={err.arrived} htmlFor="pf-date"><input id="pf-date" type="date" value={f.arrived} onChange={(e) => set("arrived", e.target.value)} /></Field>}
+            {!dealOn && <Field label={f.status === "soon" || (f.arrived > todayStr() && f.status !== "out") ? "Date d'arrivage prévue" : "Date d'arrivage"} hint={f.arrived > todayStr() && f.status !== "out" ? `Les clients verront « ${arrivesIn(ncMorning(f.arrived))} » jusqu'au jour J` : f.status === "soon" ? "Choisissez le jour prévu : les clients verront « Arrive dans … jours »" : undefined} error={err.arrived} htmlFor="pf-date"><input id="pf-date" type="date" value={f.arrived} onChange={(e) => set("arrived", e.target.value)} /></Field>}
             <Field label="Point de vente" htmlFor="pf-store"><select id="pf-store" value={f.store} onChange={(e) => set("store", e.target.value)}>{me.stores.map((x) => <option key={x}>{x}</option>)}</select></Field>
           </div>
           {!isRestoCat && (
@@ -540,7 +541,7 @@ export function PublishPage({ params }: any) {
         <aside className="publish-preview">
           <div className="preview-label"><Eye size={14} /> Aperçu en direct</div>
           <div className="pcard pcard-static">
-            <div className="pcard-media"><ProductVisual p={preview} /><div className="pcard-top">{preview.deal ? <span className="pill pill-sm deal-pill"><Flame size={11} />{dealTitle(preview)}</span> : <StatusPill status={preview.status} small />}</div>{preview.deal && dealBadge(preview) && <span className="deal-badge">{dealBadge(preview)}</span>}</div>
+            <div className="pcard-media"><ProductVisual p={preview} /><div className="pcard-top">{preview.deal ? <span className="pill pill-sm deal-pill"><Flame size={11} />{dealTitle(preview)}</span> : <StatusPill status={preview.status} at={preview.arrivedAt} small />}</div>{preview.deal && dealBadge(preview) && <span className="deal-badge">{dealBadge(preview)}</span>}</div>
             <div className="pcard-body">
               <div className="pcard-cat">{catById(preview.category).label}</div>
               <h3 className="pcard-name">{preview.name}</h3>
