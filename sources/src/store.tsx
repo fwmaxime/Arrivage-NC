@@ -158,6 +158,7 @@ interface Ctx {
   demand: () => Promise<DemandRaw | null>;
   merchantStats: (mid: string) => Promise<{ d: string; m: string; c: string; n: number }[]>;
   reload: () => Promise<void>;
+  sync: () => void;
 }
 const C = createContext<Ctx>(null as any);
 export const StoreCtx = C;
@@ -338,9 +339,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (ticks % 30 === 0) loadAll(cur.current.me);
       else if (!live || ticks % (cur.current.me ? 2 : 4) === 0) refresh();
     }, 30000);
-    const back = () => { if (document.visibilityState === "visible") refresh(); };
+    const back = () => { if (document.visibilityState === "visible") sync(); };
     document.addEventListener("visibilitychange", back);
-    return () => { sub.subscription.unsubscribe(); sb!.removeChannel(ch); clearTimeout(soon); clearInterval(t); clearInterval(tb); document.removeEventListener("visibilitychange", checkBlocked); document.removeEventListener("visibilitychange", back); };
+    // sur ordinateur, revenir sur la fenêtre (sans changer d'onglet) ou retrouver la connexion compte aussi comme un retour
+    addEventListener("focus", back);
+    addEventListener("online", back);
+    return () => { sub.subscription.unsubscribe(); sb!.removeChannel(ch); clearTimeout(soon); clearInterval(t); clearInterval(tb); document.removeEventListener("visibilitychange", checkBlocked); document.removeEventListener("visibilitychange", back); removeEventListener("focus", back); removeEventListener("online", back); };
   }, []);
 
   // ---------- Envoi des modifications au serveur ----------
@@ -493,6 +497,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       refreshing.current = 0;
       if (again) refresh();
     }
+  }
+  // À chaque changement de page (bouton, lien, retour) et au retour sur l'onglet : on demande au serveur ce qui a changé,
+  // sans recharger la page (on garde sa position et ce qu'on était en train de faire). Au plus une fois toutes les 3 s.
+  const lastAsk = useRef(0);
+  function sync() {
+    if (Date.now() - lastAsk.current < 3000) return;
+    lastAsk.current = Date.now();
+    refresh();
   }
   async function refreshOnce() {
     const me = cur.current.me;
@@ -662,7 +674,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
   const reload = async () => { await loadAll(cur.current.me); };
 
-  return <C.Provider value={{ s, storageOk, mutate, toast, toasts, log, publish, online: !!sb, auth, openAuth, closeAuth, requireAccount, signIn, signUp, signOut, deleteAccount, adminDelete, adminReset, resetPassword, updatePassword, updateName, demand, merchantStats, reload }}>{children}</C.Provider>;
+  return <C.Provider value={{ s, storageOk, mutate, toast, toasts, log, publish, online: !!sb, auth, openAuth, closeAuth, requireAccount, signIn, signUp, signOut, deleteAccount, adminDelete, adminReset, resetPassword, updatePassword, updateName, demand, merchantStats, reload, sync }}>{children}</C.Provider>;
 }
 
 export const newId = uid;
