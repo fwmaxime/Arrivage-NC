@@ -389,6 +389,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const map = synced.current[c] || (synced.current[c] = new Map());
       const rows: any[] = (s as any)[c];
       const ups: any[] = [];
+      const prevs = new Map<string, string>(); // version déjà sur le serveur des lignes modifiées
       const seen = new Set<string>();
       for (const r of rows) {
         seen.add(r.id);
@@ -396,7 +397,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const old = map.get(r.id);
         if (old === str) continue;
         if (c === "activity" && old !== undefined) { map.set(r.id, str); continue; }
-        if (canWrite(s, c, r)) ups.push(r);
+        if (canWrite(s, c, r)) { ups.push(r); if (old !== undefined) prevs.set(r.id, old); }
         else if (old && (c === "products")) {
           const o = JSON.parse(old);
           for (const f of ["views", "contacts"]) if ((r[f] || 0) > (o[f] || 0)) bump("products", r.id, f, 1);
@@ -408,18 +409,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         for (const [id, str] of map) if (!seen.has(id)) { if (canWrite(s, c, JSON.parse(str))) dels.push(id); map.delete(id); }
         if (dels.length) sb.from(c).delete().in("id", dels).then(({ error }) => error && warn(error.message));
       }
-      if (ups.length) push(c, ups);
+      if (ups.length) push(c, ups, false, prevs);
     }
   }, [s]);
 
-  function warn(m: string) {
+  function warn(m: string, msg = "Une modification n'a pas pu être enregistrée sur le serveur") {
     console.warn(m);
-    if (!warned.current) { warned.current = true; toast("Une modification n'a pas pu être enregistrée sur le serveur", "warn"); setTimeout(() => (warned.current = false), 8000); }
+    if (!warned.current) { warned.current = true; toast(msg, "warn"); setTimeout(() => (warned.current = false), 8000); }
   }
   function bump(t: string, rid: string, field: string, delta: number) {
     sb?.rpc("bump", { t, rid, field, delta, com: cur.current.profile.commune || "" }).then(({ error }) => { if (error) console.warn("bump", error.message); });
   }
-  async function push(c: Coll, rows: any[], migration = false) {
+  // prevs : pour une ligne qui existe déjà sur le serveur, sa dernière version connue.
+  // Ces lignes sont envoyées en « update » (et non en « upsert ») : un upsert passe aussi par la règle de création,
+  // qui refuse par exemple qu'un admin valide l'avis d'un client ou qu'un commerçant confirme la réservation d'un client.
+  async function push(c: Coll, rows: any[], migration = false, prevs?: Map<string, string>) {
     const orig = rows;
     // Photos : une image encore en texte (data:…) est d'abord envoyée dans le stockage Supabase, la fiche ne garde que son adresse.
     if (c === "products" || c === "merchants") {
@@ -427,11 +431,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       // stockage pas encore prêt (script photos.sql non lancé) : on garde l'ancienne méthode, la photo reste dans la fiche
       catch (e: any) { console.warn("photos: " + (e?.message || e)); storageOff = true; if (migration) return; rows = orig; }
     }
-    const payload = rows.map((r) => ({ id: r.id, data: r }));
-    const q = c === "activity" ? sb!.from(c).insert(payload) : sb!.from(c).upsert(payload).select("id,data");
-    const { data, error } = await (q as any);
-    if (error) { warn(`${c}: ${error.message}`); return; }
-    if (c === "activity" || !data) return;
+    if (c === "activity") {
+      const { error } = await sb!.from(c).insert(rows.map((r) => ({ id: r.id, data: r })));
+      if (error) warn(`${c}: ${error.message}`);
+      return;
+    }
+    const known = (r: any) => migration || !!prevs?.has(r.id);
+    const fresh = rows.filter((r) => !known(r)), existing = rows.filter(known);
+    const data: any[] = [];
+    const failed: any[] = [];
+    let why = "";
+    if (fresh.length) {
+      const res = await sb!.from(c).upsert(fresh.map((r) => ({ id: r.id, data: r }))).select("id,data");
+      if (res.error) { why = res.error.message; failed.push(...fresh); } else data.push(...(res.data || []));
+    }
+    await Promise.all(existing.map(async (r) => {
+      const res = await sb!.from(c).update({ data: r }).eq("id", r.id).select("id,data");
+      // aucune ligne renvoyée = le serveur a refusé la modification sans message (droits insuffisants)
+      if (res.error || !res.data?.length) { why = res.error?.message || "modification refusée par le serveur"; failed.push(r); }
+      else data.push(...res.data);
+    }));
+    if (failed.length) {
+      warn(`${c}: ${why}`, "L'enregistrement a échoué : la modification a été annulée. Réessayez, et si ça recommence, prévenez l'équipe.");
+      // on remet à l'écran la version du serveur pour ne pas faire croire que c'est enregistré
+      const back = failed.map((r) => prevs?.get(r.id)).filter(Boolean).map((x) => JSON.parse(x!));
+      for (const b of back) synced.current[c].set(b.id, stable(b));
+      if (back.length) setS((prev) => ({ ...prev, [c]: (prev as any)[c].map((r: any) => back.find((x) => x.id === r.id) || r) }));
+    }
+    if (!data.length) return;
     // le serveur a pu corriger des champs protégés (statut, forfait, compteurs…)
     const fixed = (data as any[]).map((x) => ({ ...x.data, id: x.id })).filter((x) => stable(x) !== stable(orig.find((r) => r.id === x.id)));
     if (!fixed.length) return;
