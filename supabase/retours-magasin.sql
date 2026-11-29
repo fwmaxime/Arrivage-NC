@@ -38,9 +38,14 @@ create or replace function public.guard_product_check() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare mid text; pstate text;
 begin
-  if public.is_admin() then return new; end if;
   if tg_op = 'INSERT' then
     select p.merchant_id, p.state into mid, pstate from products p where p.id = new.product_id;
+    -- Admin (tests, corrections) : pas de restriction, mais le retour est rattaché au bon commerce
+    if public.is_admin() then
+      new.merchant_id := coalesce(mid, new.merchant_id);
+      if new.user_id is null then new.user_id := auth.uid(); end if;
+      return new;
+    end if;
     if mid is null or pstate <> 'published' or not public.merchant_active(mid) then
       raise exception 'produit indisponible' using errcode = '42501';
     end if;
@@ -54,6 +59,7 @@ begin
     return new;
   end if;
   -- UPDATE
+  if public.is_admin() then return new; end if;
   new.id := old.id; new.user_id := old.user_id; new.product_id := old.product_id;
   new.merchant_id := old.merchant_id; new.day := old.day;
   if old.user_id = auth.uid() then
@@ -117,3 +123,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.product_check_summary(text) from public;
 grant execute on function public.product_check_summary(text) to anon, authenticated;
+
+-- Correctif du 29/11 : retours envoyés depuis un compte admin, restés sans commerce
+update public.product_checks k set merchant_id = p.merchant_id from public.products p
+where p.id = k.product_id and coalesce(k.merchant_id, '') = '';

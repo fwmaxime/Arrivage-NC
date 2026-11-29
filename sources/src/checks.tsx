@@ -29,10 +29,12 @@ export const checksApi = {
     if (error) { if (isMissing(error)) return "missing"; console.warn("checks", error.message); return null; }
     return data as Summary;
   },
-  async forMerchant(mid: string): Promise<Check[]> {
+  // Par commerce, et aussi par produit (retours envoyés depuis un compte admin avant le correctif du 29/11, restés sans commerce)
+  async forMerchant(mid: string, pids: string[] = []): Promise<Check[]> {
     if (!sb) return [];
-    const { data, error } = await sb.from("product_checks").select("id,product_id,merchant_id,kind,seen_price,status,created_at,handled_at")
-      .eq("merchant_id", mid).eq("status", "open").gt("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(300);
+    const ids = pids.filter((x) => /^[\w-]+$/.test(x)).slice(0, 150);
+    const q = sb.from("product_checks").select("id,product_id,merchant_id,kind,seen_price,status,created_at,handled_at");
+    const { data, error } = await (ids.length ? q.or(`merchant_id.eq.${mid},product_id.in.(${ids.join(",")})`) : q.eq("merchant_id", mid)).eq("status", "open").gt("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(300);
     if (error) { if (!isMissing(error)) console.warn("checks", error.message); return []; }
     return data as Check[];
   },
@@ -141,20 +143,24 @@ export function StoreCheck({ p, m }: { p: Product; m: Merchant }) {
 let cache: { mid: string; at: number; v: Check[] } | null = null;
 export function useMerchantChecks(mid: string): Check[] {
   const demo = useDemo();
+  const { s } = useStore();
+  const pids = s.products.filter((p) => p.merchantId === mid).map((p) => p.id);
+  const pidsRef = React.useRef(pids); pidsRef.current = pids;
+  const pkey = pids.length;
   const [v, setV] = useState<Check[]>(cache?.mid === mid ? cache.v : []);
   useEffect(() => {
     if (demo.on) { setV([]); return; }
     let live = true;
     const load = (force = false) => {
       if (!force && cache && cache.mid === mid && Date.now() - cache.at < 30000) { setV(cache.v); return; }
-      checksApi.forMerchant(mid).then((r) => { cache = { mid, at: Date.now(), v: r }; if (live) setV(r); });
+      checksApi.forMerchant(mid, pidsRef.current).then((r) => { cache = { mid, at: Date.now(), v: r }; if (live) setV(r); });
     };
     load();
     const f = () => load(true);
     window.addEventListener(EV, f);
     const t = setInterval(() => load(true), 60000);
     return () => { live = false; window.removeEventListener(EV, f); clearInterval(t); };
-  }, [mid, demo.on]);
+  }, [mid, demo.on, pkey]);
   return v;
 }
 

@@ -18,7 +18,7 @@ import { Explore, ProductPage, AlertsPage, FavoritesPage, MerchantsPage, Merchan
 import { Home, SearchBox } from "./home";
 import { DemoProvider, DemoBanner, useDemo } from "./demo";
 import { MerchantWantedPage, AdminWantedPage } from "./wanted";
-import { AdminChecksPage } from "./checks";
+import { AdminChecksPage, useMerchantChecks, needsAction, checksFor } from "./checks";
 import { MoreSheet, AdminSearch, MePage } from "./navkit";
 import { MerchantDashboard, PostsPage, PublishPage, DemandPage, PlansPage, ShopProfile, useMe } from "./merchant";
 import { FinanceSimulator } from "./finance-ui";
@@ -163,10 +163,12 @@ function MerchantShellIn({ route, go }: any) {
   const employee = s.me?.role !== "admin" && me.ownerId !== s.me?.id ? myStaffRow(s, me.id) : undefined;
   const acting = employee || (s.actAs ? s.staff.find((x) => x.id === s.actAs && x.merchantId === me.id) : undefined);
   const resNew = s.reservations.filter((r) => r.merchantId === me.id && r.merchantUnread).length;
+  const checks = useMerchantChecks(me.id);
+  const toCheck = s.products.filter((p) => p.merchantId === me.id && needsAction(checksFor(checks, p), p)).length;
   const modUnread = s.reports.filter((r) => r.merchantUnread && s.products.find((p) => p.id === r.productId)?.merchantId === me.id).length;
   const items: any[] = [
     { n: "dashboard", l: "Accueil", s: "Accueil", i: LayoutDashboard },
-    { n: "posts", l: "Publications", s: "Publications", i: Package },
+    { n: "posts", l: "Publications", s: "Publications", i: Package, badge: toCheck },
     { n: "publish", l: "Publier", s: "Publier", i: Plus, cta: true },
     { n: "import", l: "Import", s: "Import", i: FileSpreadsheet, lock: !plan.can.bulkImport },
     { n: "demand", l: "Demande", s: "Demande", i: Target, lock: !plan.can.demand },
@@ -222,7 +224,7 @@ function MerchantShellIn({ route, go }: any) {
         <main key={route.name + (route.params?.id || "")}>{page}</main>
       </div>
       <nav className="bottomnav show-md">
-        {items.filter((x) => BN_MAIN.includes(x.n)).map((x) => <button key={x.n} className={cx(route.name === x.n && "is-on", x.cta && "bn-cta")} onClick={() => go(x.n, {})}><x.i size={20} /><span>{x.s}</span></button>)}
+        {items.filter((x) => BN_MAIN.includes(x.n)).map((x) => <button key={x.n} className={cx(route.name === x.n && "is-on", x.cta && "bn-cta")} onClick={() => go(x.n, {})}><span className="bn-ico"><x.i size={20} />{x.badge ? <span className="badge">{x.badge}</span> : null}</span><span>{x.s}</span></button>)}
         <MoreButton items={items.filter((x) => !BN_MAIN.includes(x.n))} route={route} onOpen={() => setMore(true)} />
       </nav>
       <MoreSheet open={more} onClose={() => setMore(false)} groups={groupItems(items.filter((x) => !BN_MAIN.includes(x.n)), MERCHANT_GROUPS)} active={route.name} go={go} />
