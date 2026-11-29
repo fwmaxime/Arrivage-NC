@@ -24,7 +24,7 @@ export const CHARGE_LABELS: Record<string, string> = {
 
 export const DEFAULT_INPUTS: FinInputs = {
   free: 60, starter: 20, business: 40, premium: 10,
-  pStarter: 1900, pBusiness: 4900, pPremium: 9900,
+  pStarter: 1900, pBusiness: 7900, pPremium: 14900,
   sponsoredCount: 12, sponsoredPrice: 3500, otherAds: 25000,
   growth: 6, churn: 3,
   charges: { hosting: 18000, maintenance: 35000, marketing: 60000, sales: 40000, founder: 250000, salaries: 0, software: 15000, accounting: 20000, admin: 10000, other: 10000 },
