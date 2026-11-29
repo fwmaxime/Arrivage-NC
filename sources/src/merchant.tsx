@@ -11,6 +11,7 @@ import { CATEGORIES, COMMUNES, STATUSES, PLANS, DemandItem, catById, planById, f
 import { useStore, alertMatches, newId, tokens, productHay, myMerchants, myStaffRow } from "./store";
 import { useNav } from "./nav";
 import { WantedDashCard } from "./wanted";
+import { useMerchantChecks, checksFor, needsAction, PostChecks, checksApi } from "./checks";
 import { Btn, IconBtn, StatusPill, Chip, ProductVisual, MerchantLogo, Modal, Empty, SectionHead, Segmented, Field, Stat, DemoTag, cx, Confirm } from "./ui";
 
 export const useMe = () => {
@@ -38,7 +39,11 @@ function MerchantToDo({ me }: { me: Merchant }) {
   const mine = s.products.filter((p) => p.merchantId === me.id);
   const week = Date.now() - 7 * 864e5;
   const newReviews = s.reviews.filter((r) => r.merchantId === me.id && r.status === "published" && +new Date(r.at) > week).length;
+  // Retours des clients passés en magasin (« Toujours dispo ? ») qui contredisent l'annonce ou signalent un prix
+  const checks = useMerchantChecks(me.id);
+  const toCheck = mine.filter((p) => needsAction(checksFor(checks, p), p)).length;
   const items = [
+    { n: toCheck, l: pl(toCheck, "retour client à vérifier (stock ou prix vu en magasin)", "retours clients à vérifier (stock ou prix vus en magasin)"), run: () => go("posts", { tab: "checks" }) },
     { n: mine.filter((p) => p.state === "draft").length, l: pl(mine.filter((p) => p.state === "draft").length, "brouillon à publier", "brouillons à publier"), run: () => go("posts", { tab: "draft" }) },
     { n: mine.filter(isStale).length, l: pl(mine.filter(isStale).length, "annonce à vérifier, sans mise à jour depuis 3 semaines", "annonces à vérifier, sans mise à jour depuis 3 semaines"), run: () => go("posts", { tab: "stale" }) },
     { n: mine.filter((p) => p.state === "published" && p.status === "out").length, l: pl(mine.filter((p) => p.state === "published" && p.status === "out").length, "annonce épuisée : remettre en stock ou retirer", "annonces épuisées : remettre en stock ou retirer"), run: () => go("posts", { tab: "out" }) },
@@ -231,7 +236,9 @@ export function PostsPage({ params }: { params?: any } = {}) {
   const [del, setDel] = useState<Product | null>(null);
   const mine = s.products.filter((p) => p.merchantId === me.id).sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt));
   const nq = norm(q.trim());
-  const list = mine.filter((p) => (tab === "all" || (tab === "out" ? p.state === "published" && p.status === "out" : tab === "stale" ? isStale(p) : p.state === tab)) && (!nq || norm(`${p.name} ${p.brand || ""}`).includes(nq)));
+  const checks = useMerchantChecks(me.id);
+  const chk = (p: Product) => checksFor(checks, p);
+  const list = mine.filter((p) => (tab === "all" || (tab === "out" ? p.state === "published" && p.status === "out" : tab === "stale" ? isStale(p) : tab === "checks" ? needsAction(chk(p), p) : p.state === tab)) && (!nq || norm(`${p.name} ${p.brand || ""}`).includes(nq)));
   const upd = (id: string, fn: (p: Product) => void, msg: string) => { mutate((d) => { const p = d.products.find((x) => x.id === id); if (p) { fn(p); p.updatedAt = new Date().toISOString(); } }); toast(msg); };
   const used = monthCount(s.products, me.id);
   const quotaLeft = plan.quota == null ? Infinity : plan.quota - used;
@@ -249,7 +256,7 @@ export function PostsPage({ params }: { params?: any } = {}) {
     toast("Publication dupliquée en brouillon");
   };
 
-  const counts: any = { all: mine.length, published: 0, draft: 0, scheduled: 0, hidden: 0, out: mine.filter((p) => p.state === "published" && p.status === "out").length, stale: mine.filter(isStale).length };
+  const counts: any = { all: mine.length, published: 0, draft: 0, scheduled: 0, hidden: 0, out: mine.filter((p) => p.state === "published" && p.status === "out").length, stale: mine.filter(isStale).length, checks: mine.filter((p) => needsAction(chk(p), p)).length };
   mine.forEach((p) => counts[p.state]++);
   const resto = isResto(me);
   return (
@@ -260,11 +267,12 @@ export function PostsPage({ params }: { params?: any } = {}) {
       </div>
       <div className="posts-tools">
         <div className="search search-inline"><Search size={18} className="search-ico" /><input id="mp-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher dans mes produits" aria-label="Chercher dans mes publications" autoComplete="off" /></div>
-        <Segmented value={tab} onChange={setTab} options={[{ v: "all", l: `Toutes (${counts.all})` }, { v: "published", l: `En ligne (${counts.published})` }, { v: "out", l: `Épuisées (${counts.out})` }, ...(counts.stale ? [{ v: "stale", l: `À vérifier (${counts.stale})` }] : []), { v: "scheduled", l: `Programmées (${counts.scheduled})` }, { v: "draft", l: `Brouillons (${counts.draft})` }, { v: "hidden", l: `Masquées (${counts.hidden})` }]} />
+        <Segmented value={tab} onChange={setTab} options={[...(counts.checks || tab === "checks" ? [{ v: "checks", l: `Retours clients (${counts.checks})` }] : []), { v: "all", l: `Toutes (${counts.all})` }, { v: "published", l: `En ligne (${counts.published})` }, { v: "out", l: `Épuisées (${counts.out})` }, ...(counts.stale ? [{ v: "stale", l: `À vérifier (${counts.stale})` }] : []), { v: "scheduled", l: `Programmées (${counts.scheduled})` }, { v: "draft", l: `Brouillons (${counts.draft})` }, { v: "hidden", l: `Masquées (${counts.hidden})` }]} />
       </div>
+      {tab === "checks" && <p className="note"><Info size={14} /> Des clients passés en magasin ont signalé un stock ou un prix différent de votre annonce. Un geste suffit pour corriger. Leur nom n'est jamais affiché.</p>}
       {tab === "stale" && <p className="note"><Info size={14} /> Ces annonces n'ont pas été mises à jour depuis plus de 3 semaines. Vérifiez qu'elles sont toujours en rayon : un geste sur « En stock » les remet à jour.</p>}
       <div className="posts">
-        {!list.length && (nq ? <Empty icon={Search} title={`Aucun produit ne correspond à « ${q.trim()} »`} action={<Btn variant="outline" onClick={() => setQ("")}>Effacer la recherche</Btn>} /> : <Empty icon={Package} title="Aucune publication ici" action={<Btn icon={Plus} onClick={() => go("publish")}>Publier un arrivage</Btn>} />)}
+        {!list.length && (nq ? <Empty icon={Search} title={`Aucun produit ne correspond à « ${q.trim()} »`} action={<Btn variant="outline" onClick={() => setQ("")}>Effacer la recherche</Btn>} /> : tab === "checks" ? <Empty icon={Check} title="Tous les retours clients sont traités" action={<Btn variant="outline" onClick={() => setTab("all")}>Voir toutes mes publications</Btn>} /> : <Empty icon={Package} title="Aucune publication ici" action={<Btn icon={Plus} onClick={() => go("publish")}>Publier un arrivage</Btn>} />)}
         {list.map((p) => (
           <div key={p.id} className="post">
             <span className="post-thumb"><ProductVisual p={p} /></span>
@@ -278,10 +286,11 @@ export function PostsPage({ params }: { params?: any } = {}) {
                 <span className="muted">{p.state === "scheduled" && p.scheduledAt ? `Prévue le ${new Date(p.scheduledAt).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : `Mise à jour ${fmtRel(p.updatedAt)}`}</span>
                 <span className="muted"><Eye size={12} /> {fmtNum(p.views)}</span>
               </div>
+              {p.state === "published" && chk(p) && <PostChecks p={p} c={chk(p)!} stockOnly={stockOnly} onUpdate={(fn, msg) => upd(p.id, fn, msg)} />}
             </div>
             <div className="post-actions">
               {!stockOnly && (p.state === "draft" || p.state === "scheduled") && <Btn size="sm" icon={Send} onClick={() => publishNow(p)}>Publier</Btn>}
-              {p.state === "published" && <StockSwitch p={p} resto={resto} onSet={(st, msg) => upd(p.id, (x) => { const back = (x.status === "out" || x.status === "limited" || x.status === "soon") && st !== "out" && st !== "limited"; x.status = st; if (back) x.arrivedAt = new Date().toISOString(); }, msg)} />}
+              {p.state === "published" && <StockSwitch p={p} resto={resto} onSet={(st, msg) => (chk(p) && checksApi.done(p.id, ["in", "out"]), upd(p.id, (x) => { const back = (x.status === "out" || x.status === "limited" || x.status === "soon") && st !== "out" && st !== "limited"; x.status = st; if (back) x.arrivedAt = new Date().toISOString(); }, msg))} />}
               {!stockOnly && plan.can.sponsored && p.state === "published" && <Btn size="sm" variant="ghost" icon={Megaphone} onClick={() => upd(p.id, (x) => (x.sponsored = !x.sponsored), p.sponsored ? "Mise en avant retirée" : "Publication sponsorisée (simulation, sans paiement)")}>{p.sponsored ? "Retirer" : "Sponsoriser"}</Btn>}
               {!stockOnly && p.state === "published" && !p.deal && <Btn size="sm" variant="outline" icon={Flame} onClick={() => go("publish", { id: p.id, deal: 1 })}>Mettre en promo</Btn>}
               {!stockOnly && p.deal && dealState(p) === "ended" && <Btn size="sm" variant="outline" icon={RotateCcw} onClick={() => go("publish", { id: p.id, deal: 1, renew: 1 })}>Relancer</Btn>}

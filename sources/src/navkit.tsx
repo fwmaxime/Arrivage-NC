@@ -6,7 +6,7 @@ import { useNav } from "./nav";
 import { norm, fmtXPF } from "./data";
 import { Modal, MerchantLogo, ProductVisual, cx } from "./ui";
 
-const TILE: Record<string, string> = { shop: "Ma fiche", theme: "Thème", finance: "Finances", users: "Utilisateurs", posts: "Publications", categories: "Catégories", wanted: "Recherchés", reviews: "Avis" };
+const TILE: Record<string, string> = { shop: "Ma fiche", theme: "Thème", finance: "Finances", users: "Utilisateurs", posts: "Publications", categories: "Catégories", wanted: "Recherchés", checks: "Retours magasin", reviews: "Avis" };
 
 // Feuille « Plus » : toutes les pages qui ne tiennent pas dans la barre du bas, rangées par thème, avec leurs pastilles.
 export function MoreSheet({ open, onClose, groups, active, go }: { open: boolean; onClose: () => void; groups: { title: string; items: any[] }[]; active: string; go: (n: string, p?: any) => void }) {

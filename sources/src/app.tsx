@@ -5,7 +5,7 @@ import { toHash, fromHash } from "./url";
 import { useBlockGate, BlockedPage } from "./blocked";
 import { HowPage } from "./how";
 import { createRoot } from "react-dom/client";
-import { Home as HomeI, Compass, BellRing, Heart, Store, Bell, User, MapPin, LayoutDashboard, Package, Plus, Target, Crown, Settings, Calculator, Users, Flag, Layers, ShieldCheck, RotateCcw, Search, X, ChevronDown, Ban, Palette, ShoppingBag, Map as MapIco, Star, FileSpreadsheet, Users as UsersIco, PackageSearch, LayoutGrid } from "lucide-react";
+import { Home as HomeI, Compass, BellRing, Heart, Store, Bell, User, MapPin, LayoutDashboard, Package, Plus, Target, Crown, Settings, Calculator, Users, Flag, Layers, ShieldCheck, RotateCcw, Search, X, ChevronDown, Ban, Palette, ShoppingBag, Map as MapIco, Star, FileSpreadsheet, Users as UsersIco, PackageSearch, LayoutGrid, PackageCheck as StoreCheckIco } from "lucide-react";
 import { TeamPage, ActAsBanner, NoAccess, JoinTeamPage } from "./team";
 import { ImportPage } from "./import";
 import { can as roleCan, ROUTE_PERM, roleById } from "./staff";
@@ -18,6 +18,7 @@ import { Explore, ProductPage, AlertsPage, FavoritesPage, MerchantsPage, Merchan
 import { Home, SearchBox } from "./home";
 import { DemoProvider, DemoBanner, useDemo } from "./demo";
 import { MerchantWantedPage, AdminWantedPage } from "./wanted";
+import { AdminChecksPage } from "./checks";
 import { MoreSheet, AdminSearch, MePage } from "./navkit";
 import { MerchantDashboard, PostsPage, PublishPage, DemandPage, PlansPage, ShopProfile, useMe } from "./merchant";
 import { FinanceSimulator } from "./finance-ui";
@@ -234,7 +235,7 @@ const ME_PAGES = ["me", "alerts", "favorites", "profile", "orders"];
 const BN_MAIN = ["dashboard", "posts", "publish", "demand"];
 const ADMIN_MAIN = ["overview", "merchants", "reports", "reviews"];
 const MERCHANT_GROUPS: [string, string[]][] = [["Ma boutique", ["shop", "import", "reviews"]], ["Clients", ["wanted", "moderation", "reservations"]], ["Compte", ["plans", "team"]]];
-const ADMIN_GROUPS: [string, string[]][] = [["Plateforme", ["users", "posts", "categories", "wanted"]], ["Outils", ["finance"]]];
+const ADMIN_GROUPS: [string, string[]][] = [["Plateforme", ["users", "posts", "categories", "wanted", "checks"]], ["Outils", ["finance"]]];
 function groupItems(items: any[], groups: [string, string[]][]) {
   return groups.map(([title, names]) => ({ title, items: names.map((n) => items.find((x) => x.n === n)).filter(Boolean) })).filter((g) => g.items.length);
 }
@@ -255,6 +256,7 @@ function AdminShell({ route, go }: any) {
     { n: "merchants", l: "Commerçants", s: "Commerces", i: Store, badge: s.merchants.filter((m) => m.status === "pending").length + planRequests(s.merchants).length }, { n: "users", l: "Utilisateurs", i: Users }, { n: "posts", l: "Publications", i: Package },
     { n: "categories", l: "Catégories", i: Layers }, { n: "reports", l: "Signalements", s: "Signalés", i: Flag, badge: open },
     { n: "wanted", l: "Produits recherchés", i: PackageSearch },
+    { n: "checks", l: "Retours magasin", i: StoreCheckIco },
     { n: "reviews", l: "Avis clients", s: "Avis", i: Star, badge: s.reviews.filter((r) => r.status === "pending").length },
   ];
   const page = (() => {
@@ -266,6 +268,7 @@ function AdminShell({ route, go }: any) {
       case "categories": return <AdminCategories />;
       case "reports": return <AdminReports params={route.params} />;
       case "wanted": return <AdminWantedPage />;
+      case "checks": return <AdminChecksPage />;
       case "merchant": return <AdminMerchantDetail id={route.params?.id} />;
       case "reviews": return <AdminReviews params={route.params} />;
       case "theme": return <ThemeSettings />;
