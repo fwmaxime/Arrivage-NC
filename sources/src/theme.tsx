@@ -141,9 +141,12 @@ const APPLIED = new Set<string>();
 const prefersDark = () => { try { return window.matchMedia("(prefers-color-scheme: dark)").matches; } catch { return false; } };
 
 /** Applique le thème de l'espace courant sur :root */
-export function useApplyTheme(mode: Mode) {
+export function useApplyTheme(mode: Mode, fete?: { id: string; brand: string; accent: string; paper: string } | null, force = false) {
   const { theme } = useTheme();
-  const t = theme(mode);
+  const own = theme(mode);
+  // Thème de fête : seulement pour qui garde le thème ARRIVAGE (ou pendant l'aperçu de l'admin)
+  const festive = !!fete && (force || own.preset === "lagon");
+  const t = festive ? { ...own, brand: fete!.brand, accent: fete!.accent, paper: fete!.paper } : own;
   const [sys, setSys] = useState(prefersDark);
   useEffect(() => {
     let mq: MediaQueryList | null = null;
@@ -168,6 +171,7 @@ export function useApplyTheme(mode: Mode) {
     if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); }
     meta.content = vars["--green"];
   }, [t.mode, t.brand, t.accent, t.paper, t.font, t.radius, sys]);
+  return festive;
 }
 
 // ---------- Page Personnalisation ----------
