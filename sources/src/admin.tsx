@@ -113,7 +113,44 @@ export function AdminOverview() {
           </div>
         </div>
       </div>
+      <ResetSiteCard />
     </div>
+  );
+}
+
+// Remise à zéro avant l'ouverture officielle : efface toutes les données, garde les comptes, réglages et catégories
+const RESET_WORD = "REMETTRE A ZERO";
+function ResetSiteCard() {
+  const { s, adminReset, toast } = useStore();
+  const [open, setOpen] = useState(false);
+  const [txt, setTxt] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  const close = () => { setOpen(false); setTxt(""); setErr(""); };
+  const ok = norm(txt).replace(/\s+/g, " ").trim().toUpperCase() === RESET_WORD;
+  const run = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ok) return setErr(`Tapez ${RESET_WORD} pour confirmer.`);
+    setBusy(true); const r = await adminReset(RESET_WORD); setBusy(false);
+    if (r) return setErr(r);
+    close(); toast("Site remis à zéro : il est prêt pour l'ouverture", "ok");
+  };
+  return (
+    <section className="panel reset-card">
+      <div className="panel-head"><h3>Remettre le site à zéro</h3></div>
+      <p className="muted small" style={{ marginTop: 0 }}>Avant l'ouverture officielle : efface tous les commerces, annonces, avis, signalements, recherches, retours magasin, statistiques et l'historique. Les comptes, les réglages et les catégories sont gardés.</p>
+      <Btn variant="danger" icon={RotateCcw} onClick={() => setOpen(true)}>Remettre le site à zéro</Btn>
+      {open && (
+        <Modal open onClose={close} title="Remettre le site à zéro ?">
+          <form className="form" onSubmit={run} noValidate>
+            <p style={{ marginTop: 0 }}><strong>Toutes les données du site seront effacées définitivement</strong>, sur le site officiel et sur le site de test. Cette action ne peut pas être annulée.</p>
+            <p className="banner-warn" style={{ margin: 0 }}><Info size={15} /> {s.merchants.length} commerce(s) et {s.products.length} annonce(s) seront supprimés, avec les avis, signalements, recherches, retours magasin, statistiques et l'historique.</p>
+            <p className="muted small" style={{ margin: 0 }}>Gardés : tous les comptes (les commerçants redeviennent clients), les comptes admin, les alertes des clients, les réglages et les catégories. Les favoris et commerces suivis sont vidés.</p>
+            <Field label={`Pour confirmer, tapez ${RESET_WORD}`} htmlFor="adm-reset"><input id="adm-reset" autoComplete="off" autoCapitalize="characters" value={txt} onChange={(e) => setTxt(e.target.value)} /></Field>
+            {err && <p className="field-err">{err}</p>}
+            <div className="row-end"><Btn variant="ghost" onClick={close}>Annuler</Btn><Btn type="submit" variant="danger" icon={RotateCcw} disabled={busy || !ok}>{busy ? "Effacement…" : "Tout effacer"}</Btn></div>
+          </form>
+        </Modal>
+      )}
+    </section>
   );
 }
 

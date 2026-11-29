@@ -71,6 +71,7 @@ Ordre à respecter. Chaque script peut être relancé sans risque. **Après tout
 8. `supabase/introuvables.sql` : « Je cherche ce produit » (table `wanted`, fonction `wanted_stats`).
 9. `supabase/direct.sql` : mises à jour en direct (déjà appliqué).
 10. `supabase/retours-magasin.sql` : « Toujours dispo ? » (table `product_checks`, fonction `product_check_summary`).
+11. `supabase/remise-a-zero.sql` : bouton « Remettre le site à zéro » (Admin > Vue d'ensemble, en bas). Le script n'efface rien lui-même. Le bouton efface commerces, annonces, avis, signalements, réservations, équipes, recherches, retours magasin, statistiques et historique ; il garde les comptes (commerçants redevenus clients), les alertes, les réglages et les catégories. Confirmation : taper REMETTRE A ZERO. Le site officiel et le site de test partagent les mêmes données.
 
 **Pages légales** : `sources/src/legal.tsx` (mentions légales, confidentialité, conditions). Compléter l’objet `EDITOR` en haut du fichier (responsables, statut, adresse, directeur de la publication) avant de publier sur le site officiel.
 

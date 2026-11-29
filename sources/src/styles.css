@@ -1956,3 +1956,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px 
 }
 :root[data-theme="dark"] .soon-main .soon-in, :root[data-theme="dark"] .spot-txt small .spot-soon { color: #C2B2E6; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .soon-main .soon-in, :root:not([data-theme="light"]) .spot-txt small .spot-soon { color: #C2B2E6; } }
+
+/* Remise à zéro du site (Admin > Vue d ensemble) */
+.reset-card { margin-top: 16px; border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); }
+.reset-card .btn { margin-top: 4px; }
