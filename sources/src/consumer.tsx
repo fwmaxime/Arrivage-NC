@@ -477,7 +477,7 @@ export function ProductPage({ params }: any) {
 
           {isLive(p) && <LiveStockBox p={p} m={m} />}
           <dl className="facts">
-            <div><dt>{isLive(p) ? "Disponibilité" : "Disponibilité déclarée"}</dt><dd>{isSoon(p) ? "Bientôt disponible" : p.status === "out" ? "Épuisé" : p.qty ? `${p.qty} ${isRestoProduct(p) ? "part" : "unité"}${p.qty > 1 ? "s" : ""} ${isRestoProduct(p) ? "prévues" : "en stock"}` : isRestoProduct(p) ? "Disponible" : "En stock"}</dd></div>
+            <div><dt>{isLive(p) ? "Disponibilité" : "Disponibilité déclarée"}</dt><dd>{isSoon(p) ? "Bientôt disponible" : p.status === "out" ? "Épuisé" : p.status === "limited" ? (isRestoProduct(p) ? "Dernières parts" : "Plus que quelques-uns") : isRestoProduct(p) ? "Disponible" : "En stock"}</dd></div>
             {!p.deal && <div><dt>{isSoon(p) ? "Arrivage prévu" : "Dernier arrivage"}</dt><dd>{fmtDateLong(p.arrivedAt)}</dd></div>}
             <div><dt>Mise à jour</dt><dd>{fmtRel(p.updatedAt)}</dd></div>
             <div><dt>Point de vente</dt><dd>{isLive(p) && p.stockByStore && Object.keys(p.stockByStore).length > 1 ? `${Object.keys(p.stockByStore).length} magasins` : p.store || m.stores[0]}</dd></div>

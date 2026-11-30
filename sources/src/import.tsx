@@ -26,7 +26,7 @@ const COLS: { key: Key; head: string; req?: boolean; help: string; aliases: stri
   { key: "category", head: "Catégorie", req: true, help: "Une catégorie de la liste", aliases: ["categorie", "rayon", "famille", "category", "type"] },
   { key: "price", head: "Prix (F CFP)", req: true, help: "Chiffres uniquement, ex. 109990", aliases: ["prix", "prix f cfp", "prix (f cfp)", "prix xpf", "tarif", "price", "pv", "prix de vente", "prix ttc"] },
   { key: "brand", head: "Marque", help: "Facultatif", aliases: ["marque", "brand", "fabricant"] },
-  { key: "qty", head: "Quantité", help: "Facultatif, ex. 8", aliases: ["quantite", "qte", "stock", "qty", "nombre"] },
+  { key: "qty", head: "Quantité", help: "Facultatif, ex. 8 (non affiché aux clients)", aliases: ["quantite", "qte", "stock", "qty", "nombre"] },
   { key: "status", head: "Statut", help: "En stock, Bientôt disponible, Stock limité…", aliases: ["statut", "etat", "disponibilite", "status"] },
   { key: "arrived", head: "Date d'arrivage", help: "JJ/MM/AAAA, facultatif", aliases: ["date d'arrivage", "date", "arrivage", "date arrivee", "date d arrivage", "arrivee"] },
   { key: "store", head: "Point de vente", help: "Facultatif si un seul magasin", aliases: ["point de vente", "magasin", "boutique", "store"] },
