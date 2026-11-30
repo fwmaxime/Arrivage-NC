@@ -135,7 +135,7 @@ export function LiveStockPage() {
       <div className="panel lock-panel">
         <Building2 size={28} />
         <h3>Vos stocks à jour tout seuls sur ARRIVAGE</h3>
-        <p className="muted">Avec le forfait Enseigne, votre logiciel de stock envoie chaque vente et chaque réassort : vos clients voient en temps réel ce qui reste, magasin par magasin.</p>
+        <p className="muted">Avec le forfait Enseigne, votre logiciel de stock envoie chaque vente et chaque arrivage : vos clients voient en temps réel ce qui reste, magasin par magasin.</p>
         <Btn icon={Building2} onClick={() => go("plans")}>Découvrir le forfait Enseigne</Btn>
       </div>
     </div>
@@ -152,7 +152,7 @@ export function LiveStockPage() {
   const guide = [
     `ARRIVAGE — Stock en direct pour ${me.name}`,
     ``,
-    `À chaque vente, réassort ou changement de prix, votre logiciel envoie les lignes modifiées :`,
+    `À chaque vente, arrivage ou changement de prix, votre logiciel envoie les lignes modifiées :`,
     `Adresse : POST ${endpoint}`,
     `En-têtes : apikey: ${SUPABASE_KEY}`,
     `           Content-Type: application/json`,
@@ -172,7 +172,7 @@ export function LiveStockPage() {
   return (
     <div className="page live-page">
       <div className="page-head">
-        <div><h1 className="page-title"><Radio size={22} className="live-title-ico" /> Stock en direct</h1><p className="muted">Votre logiciel de stock envoie chaque vente et chaque réassort : vos clients voient le stock en temps réel, magasin par magasin.</p></div>
+        <div><h1 className="page-title"><Radio size={22} className="live-title-ico" /> Stock en direct</h1><p className="muted">Votre logiciel de stock envoie chaque vente et chaque arrivage : vos clients voient le stock en temps réel, magasin par magasin.</p></div>
         {!demo.on && <Btn variant="ghost" size="sm" icon={RefreshCw} onClick={load}>Actualiser</Btn>}
       </div>
       {demo.on && <div className="banner-info"><Info size={16} /> Mode démonstration : la clé n'est pas disponible avec les exemples fictifs, mais « Essayer maintenant » simule un envoi du logiciel.</div>}
@@ -224,7 +224,7 @@ export function LiveStockPage() {
         <p className="small muted">Le même envoi en ligne de commande, pour un premier essai :</p>
         <pre className="live-code">{curl}</pre>
         <ul className="small muted live-rules">
-          <li>Envoyez seulement ce qui change, au moment où ça change : une vente, un réassort, un nouveau prix.</li>
+          <li>Envoyez seulement ce qui change, au moment où ça change : une vente, un arrivage, un nouveau prix.</li>
           <li>Jusqu'à 2000 lignes par envoi. Le prix est facultatif. Une quantité de 0 affiche « Épuisé », 5 ou moins « Plus que N ».</li>
           <li>Les codes inconnus sont ignorés et listés dans le journal ci-dessous : rien n'est publié sans votre accord.</li>
           <li>Si votre logiciel ne sait pas faire d'envois, il peut exporter un fichier toutes les 15 minutes : contactez-nous.</li>

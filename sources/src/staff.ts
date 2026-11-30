@@ -18,7 +18,7 @@ export function newInviteCode() {
 export const ROLES: { id: Role; name: string; short: string; desc: string; perms: Perm[] }[] = [
   { id: "owner", name: "Propriétaire", short: "Accès complet", desc: "Vous. Gère tout, y compris le forfait, la facturation et l'équipe.", perms: ["posts", "publish", "stock", "reservations", "reviews", "stats", "shop", "moderation", "billing", "team"] },
   { id: "manager", name: "Gérant", short: "Gère la boutique au quotidien", desc: "Publie et modifie les produits, importe le catalogue, répond aux avis, modifie la fiche et voit les statistiques. N'a pas accès au forfait ni à l'équipe.", perms: ["posts", "publish", "stock", "reservations", "reviews", "stats", "shop", "moderation"] },
-  { id: "seller", name: "Vendeur", short: "Stock au comptoir", desc: "Met à jour le stock et la disponibilité des produits déjà publiés (épuisé, stock limité, réassort). Ne publie pas de nouveaux produits.", perms: ["posts", "stock"] },
+  { id: "seller", name: "Vendeur", short: "Stock au comptoir", desc: "Met à jour le stock et la disponibilité des produits déjà publiés (épuisé, stock limité, de retour en stock). Ne publie pas de nouveaux produits.", perms: ["posts", "stock"] },
 ];
 export const PERM_LABELS: { id: Perm; label: string }[] = [
   { id: "stock", label: "Mettre à jour le stock et le statut des produits" },

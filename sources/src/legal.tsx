@@ -111,7 +111,7 @@ function Terms() {
   return (
     <>
       <h2>1. Le service</h2>
-      <p>ARRIVAGE permet aux commerces de Nouvelle-Calédonie d'annoncer leurs arrivages, réassorts et promotions, et aux habitants de les retrouver, de suivre des commerces et de créer des alertes. Le site est gratuit pour les clients. La consultation ne demande pas de compte.</p>
+      <p>ARRIVAGE permet aux commerces de Nouvelle-Calédonie d'annoncer leurs arrivages, retours en stock et promotions, et aux habitants de les retrouver, de suivre des commerces et de créer des alertes. Le site est gratuit pour les clients. La consultation ne demande pas de compte.</p>
       <h2>2. Votre compte</h2>
       <p>Un compte sert à retrouver vos favoris et alertes, à laisser un avis et à inscrire un commerce. Vous donnez une adresse e-mail valide et gardez votre mot de passe pour vous. Vous pouvez supprimer votre compte à tout moment depuis la page Profil.</p>
       <h2>3. Prix, stocks et ventes</h2>
@@ -121,7 +121,7 @@ function Terms() {
       <h2>5. Engagements des commerçants</h2>
       <ul>
         <li>Publier uniquement des produits réellement disponibles ou annoncés de bonne foi, avec un prix exact, toutes taxes comprises.</li>
-        <li>Mettre à jour le statut (épuisé, réassort) dès que possible.</li>
+        <li>Mettre à jour le statut (épuisé, de retour en stock) dès que possible.</li>
         <li>Utiliser des photos dont ils détiennent les droits.</li>
         <li>Respecter la réglementation sur les prix, les promotions et les produits vendus en Nouvelle-Calédonie.</li>
         <li>Les comptes employés (forfait Premium) agissent sous la responsabilité du commerce qui les invite.</li>
