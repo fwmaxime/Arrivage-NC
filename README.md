@@ -48,7 +48,10 @@ git mv -f demo-x7q4/index.html index.html && git commit -m "Remise en ligne du p
 - **« Arrive dans N jours »** (29/11/2026, `isUpcoming` / `arrivesIn` dans `sources/src/data.ts`) : un arrivage publié avec une date à venir (quel que soit le statut choisi) affiche « Arrive demain » ou « Arrive dans N jours » sur les cartes, la fiche produit, « À la une », « Bientôt en magasin » et dans Pro > Publications ; il compte comme « Bientôt disponible » (filtres, hors « En stock ») jusqu'au jour J, puis reprend son statut. Jours comptés à l'heure de Nouméa. Aucun changement Supabase.
 - **Comment ça marche** (`sources/src/how.tsx`) : bandeau refermable sur l'accueil (3 étapes, créer un compte, je suis commerçant) et page `#/comment-ca-marche` avec onglets client / commerçant et questions fréquentes. Lien aussi en pied de page.
 
-## Forfait Enseigne et stock en direct (30/11/2026, site officiel et site de test)
+## Forfait Enseigne et stock en direct (30/11/2026, MIS DE CÔTÉ)
+
+Masqué sur les deux sites depuis le 30/11/2026 (décision de Maxime, idée notée dans Admin > Idées). Tout le code reste en place : passer `ENSEIGNE_ON` à `true` dans `sources/src/data.ts` pour le réactiver (offre sous les forfaits, page « Stock en direct », pastille LIVE, démo « Hyper Lagon »). Le serveur `supabase/enseigne.sql` est déjà installé.
+
 
 - Forfait **Enseigne** (`enseigne` dans `PLANS`, `sources/src/data.ts`) : 79 900 F / mois jusqu'à 3 magasins, puis 19 900 F par magasin. Sur devis : il n'est pas dans la grille, mais affiché sous les forfaits (« Demander un rendez-vous ») et attribué par l'admin (sélecteur de forfait habituel). Mêmes droits que Premium, plus 25 employés et le stock en direct.
 - **Stock en direct** (`sources/src/live.tsx`, page Pro `#/pro/stock-en-direct`) : le propriétaire crée une clé secrète ; le logiciel de stock de l'enseigne appelle `POST <Supabase>/rest/v1/rpc/stock_push` avec `{"api_key": "...", "items": [{"code", "store", "qty", "price"}]}`. Seuls les produits publiés avec ce **code article** (`Product.sku`, champ du formulaire et colonne « Code article » de l'import) sont mis à jour, magasin par magasin (`Product.stockByStore`). Les visiteurs voient le changement sans recharger (Realtime). Bouton « Essayer maintenant » pour simuler un envoi (aussi en mode démonstration, avec la grande surface fictive « Hyper Lagon »).
@@ -101,3 +104,7 @@ Couleurs : marine `#0C253F`, crème `#FCF0DC`, orange `#FF7A1F`. Titres en Inter
 - Côté commerçant : page Pro > « Produits recherchés » (`#/pro/produits-recherches`) et encart sur le tableau de bord. Demandes regroupées par produit, jamais d'identité. Gratuit et Starter : les 3 plus demandés ; Business : liste complète, communes, dates ; Premium : en plus budgets moyens et précisions des clients. Bouton « Annoncer » = formulaire de publication prérempli.
 - Côté admin : Admin > « Produits recherchés » (par produit, ou chaque demande avec son auteur ; suppression d'une demande abusive).
 - Limites : une demande par produit et par compte, 30 par 24 h, comptées 90 jours. Le niveau de détail par forfait est fixé côté serveur dans `wanted_stats` (`supabase/introuvables.sql`) et rappelé dans `sources/src/wanted.tsx`.
+
+## Admin > Idées (30/11/2026)
+
+Bloc-notes privé des administrateurs (`sources/src/idees.tsx`, `#/admin/idees`, dans « Plus » > Outils) : titre, détails, statut Plus tard / En cours / Fait. Serveur : `supabase/idees.sql` (table `admin_ideas`, lisible uniquement par les admins).

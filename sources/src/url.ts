@@ -9,7 +9,7 @@ const PREFIX: Record<Mode, string> = { consumer: "", merchant: "pro", admin: "ad
 const SLUGS: Record<Mode, Record<string, string>> = {
   consumer: { home: "", explore: "recherche", product: "produit", merchant: "commerce", merchants: "commerces", alerts: "alertes", favorites: "favoris", profile: "profil", me: "moi", signup: "inscrire-mon-commerce", how: "comment-ca-marche", orders: "mes-reservations", theme: "theme", join: "rejoindre-equipe", mentions: "mentions-legales", privacy: "confidentialite", terms: "conditions-utilisation" },
   merchant: { dashboard: "", posts: "publications", publish: "publier", import: "import", demand: "demande", wanted: "produits-recherches", plans: "forfaits", shop: "ma-fiche", moderation: "moderation", reservations: "reservations", reviews: "avis", team: "equipe", theme: "theme", live: "stock-en-direct" },
-  admin: { overview: "", finance: "finances", merchants: "commercants", merchant: "commercant", users: "utilisateurs", posts: "publications", categories: "categories", reports: "signalements", wanted: "produits-recherches", checks: "retours-magasin", fetes: "themes-fetes", reviews: "avis", theme: "theme" },
+  admin: { overview: "", finance: "finances", merchants: "commercants", merchant: "commercant", users: "utilisateurs", posts: "publications", categories: "categories", reports: "signalements", wanted: "produits-recherches", checks: "retours-magasin", fetes: "themes-fetes", ideas: "idees", reviews: "avis", theme: "theme" },
 };
 
 const unslug = (mode: Mode, slug: string) => {

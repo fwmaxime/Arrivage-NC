@@ -3,7 +3,7 @@ import { toHash } from "./url";
 import { Plus, Check, X, Store, Info, Clock, ShieldCheck, UserPlus, Phone, Mail, MapPin, ChevronLeft } from "lucide-react";
 import { useStore, newId } from "./store";
 import { useNav } from "./nav";
-import { CATEGORIES, COMMUNES, PLANS, topPlan, planById, fmtRel, Merchant, PlanId, planRequests } from "./data";
+import { CATEGORIES, COMMUNES, PLANS, plansFor, topPlan, planById, fmtRel, Merchant, PlanId, planRequests } from "./data";
 import { Btn, Segmented, MerchantLogo, Empty, Modal, Field, Chip, cx } from "./ui";
 import { AdminMerchants } from "./admin";
 import { NeedAccount } from "./auth";
@@ -54,7 +54,7 @@ function MerchantFields({ f, setF, err, admin }: { f: F; setF: (f: F) => void; e
       <Field label="Description" htmlFor="sg-desc"><textarea id="sg-desc" rows={2} value={f.description} onChange={(e) => set("description", e.target.value)} /></Field>
       <div className="form-2">
         <Field label="Horaires" hint="Une ligne par créneau" htmlFor="sg-hours"><textarea id="sg-hours" rows={2} value={f.hours} onChange={(e) => set("hours", e.target.value)} /></Field>
-        <Field label={admin ? "Forfait attribué" : "Forfait souhaité"} htmlFor="sg-plan"><select id="sg-plan" value={f.plan} onChange={(e) => set("plan", e.target.value as PlanId)}>{PLANS.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.price ? p.price.toLocaleString("fr-FR") + " F/mois" : "gratuit"}</option>)}</select></Field>
+        <Field label={admin ? "Forfait attribué" : "Forfait souhaité"} htmlFor="sg-plan"><select id="sg-plan" value={f.plan} onChange={(e) => set("plan", e.target.value as PlanId)}>{plansFor(f.plan).map((p) => <option key={p.id} value={p.id}>{p.name} · {p.price ? p.price.toLocaleString("fr-FR") + " F/mois" : "gratuit"}</option>)}</select></Field>
       </div>
     </>
   );
@@ -138,7 +138,7 @@ export function AdminMerchantsPage({ params }: { params?: any }) {
                 </dl>
                 <p className="small">{m.description}</p>
                 <div className="app-actions">
-                  <label className="small muted">Forfait : <select id={"ap-" + m.id} className="select select-sm" value={approvePlan[m.id] || m.planRequest || m.plan} onChange={(e) => setApprovePlan({ ...approvePlan, [m.id]: e.target.value as PlanId })}>{PLANS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+                  <label className="small muted">Forfait : <select id={"ap-" + m.id} className="select select-sm" value={approvePlan[m.id] || m.planRequest || m.plan} onChange={(e) => setApprovePlan({ ...approvePlan, [m.id]: e.target.value as PlanId })}>{plansFor(m.planRequest || m.plan).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
                   <div className="row">
                     <Btn size="sm" variant="ghost" icon={X} onClick={() => { setReject(m); setReason(""); }}>Refuser</Btn>
                     <Btn size="sm" icon={Check} onClick={() => approve(m)}>Valider l'inscription</Btn>

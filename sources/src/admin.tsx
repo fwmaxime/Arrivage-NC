@@ -5,7 +5,7 @@ import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, AreaChart, Area, XAx
 import { Users, Store, Package, BellRing, Search, Wallet, Flag, Check, Ban, Eye, EyeOff, Star, Trash2, ShieldCheck, Activity as ActIcon, Megaphone, RotateCcw, Info, Calculator } from "lucide-react";
 import { DemandRaw, useStore } from "./store";
 import { useNav } from "./nav";
-import { CATEGORIES, PLANS, planById, catById, fmtXPF, fmtNum, fmtRel, norm, planRequests } from "./data";
+import { CATEGORIES, PLANS, plansFor, planById, catById, fmtXPF, fmtNum, fmtRel, norm, planRequests } from "./data";
 import { Btn, IconBtn, Stat, Segmented, StatusPill, ProductVisual, MerchantLogo, Empty, DemoTag, cx, Confirm, Chip, Modal, Field } from "./ui";
 import { StatePill } from "./merchant";
 import { FilterTag } from "./navkit";
@@ -39,7 +39,7 @@ export function AdminOverview() {
   const registered = s.merchants.filter((m) => m.status === "active" || m.status === "suspended");
   const pendingN = s.merchants.filter((m) => m.status === "pending").length;
   const mrr = active.reduce((a, m) => a + planById(m.plan).price, 0);
-  const dist = PLANS.map((p) => ({ name: p.name, id: p.id, value: registered.filter((m) => m.plan === p.id).length }));
+  const dist = PLANS.filter((p) => !p.custom || registered.some((m) => m.plan === p.id)).map((p) => ({ name: p.name, id: p.id, value: registered.filter((m) => m.plan === p.id).length }));
   const published = s.products.filter((p) => p.state === "published").length;
   const { demand } = useStore();
   const [dm, setDm] = useState<DemandRaw | null>(null);
@@ -173,7 +173,7 @@ export function AdminMerchants({ embedded }: { embedded?: boolean }) {
               <tr key={m.id} className={cx(m.status !== "active" && "is-muted")}>
                 <td><button className="cell-id cell-link" onClick={() => go("merchant", { id: m.id })} title="Voir la fiche détaillée"><MerchantLogo m={m} size={30} /><div><strong>{m.name}</strong><span className="muted small">inscrit le {new Date(m.joinedAt).toLocaleDateString("fr-FR")}</span></div></button></td>
                 <td>{m.commune}</td>
-                <td><select id={"pl-" + m.id} className="select select-sm" value={m.plan} onChange={(e) => upd(m.id, (x) => { x.plan = e.target.value; x.planRequest = null; x.planRequestAt = null; }, `${m.name} : forfait ${planById(e.target.value).name} (admin)`)} aria-label="Forfait">{PLANS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>{m.planRequest && m.planRequest !== m.plan && <div className="micro warn-txt">Demande : {planById(m.planRequest).name}</div>}</td>
+                <td><select id={"pl-" + m.id} className="select select-sm" value={m.plan} onChange={(e) => upd(m.id, (x) => { x.plan = e.target.value; x.planRequest = null; x.planRequestAt = null; }, `${m.name} : forfait ${planById(e.target.value).name} (admin)`)} aria-label="Forfait">{plansFor(m.plan).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>{m.planRequest && m.planRequest !== m.plan && <div className="micro warn-txt">Demande : {planById(m.planRequest).name}</div>}</td>
                 <td>{s.products.filter((p) => p.merchantId === m.id && p.state === "published").length}</td>
                 <td>{(() => { const rs = s.reservations.filter((r) => r.merchantId === m.id); const v = rs.filter((r) => r.status !== "cancelled" && r.status !== "refunded").reduce((a, r) => a + r.total, 0); return rs.length ? <div className="cell-stack"><b>{rs.length}</b><span className="muted small">{fmtXPF(v)}</span></div> : <span className="muted">0</span>; })()}</td>
                 <td><button className={cx("tgl", m.verified && "is-on")} onClick={() => upd(m.id, (x) => (x.verified = !x.verified), `${m.name} ${m.verified ? "n'est plus vérifié" : "vérifié"}`)}>{m.verified ? <><ShieldCheck size={14} /> Vérifié</> : "Non vérifié"}</button></td>

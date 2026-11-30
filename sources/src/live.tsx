@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Radio, KeyRound, Copy, Check, Info, RefreshCw, Send, Building2, Package, TriangleAlert, FileSpreadsheet, Trash2, ExternalLink } from "lucide-react";
-import { Product, Merchant, planById, fmtRel, fmtNum } from "./data";
+import { Product, Merchant, planById, fmtRel, fmtNum, ENSEIGNE_ON } from "./data";
 import { useStore } from "./store";
 import { useNav } from "./nav";
 import { useMe } from "./merchant";
@@ -18,7 +18,7 @@ import { Btn, Field, Modal, Stat, Confirm, cx } from "./ui";
 const LOW = 5; // même seuil que le serveur : 5 ou moins = « Stock limité »
 const level = (q: number) => (q <= 0 ? { t: "Épuisé", c: "is-out" } : q <= LOW ? { t: `Plus que ${q}`, c: "is-low" } : { t: "En stock", c: "is-ok" });
 
-export const isLive = (p: Product) => !!p.syncedAt && !!p.sku;
+export const isLive = (p: Product) => ENSEIGNE_ON && !!p.syncedAt && !!p.sku;
 
 // Même règle que stock_apply (supabase/enseigne.sql), pour le mode démonstration
 function applyLocal(x: Product, store: string, q: number) {

@@ -2,7 +2,7 @@
 // Rien n'est jamais envoyé à Supabase : le mode démo remplace le contexte du magasin par un bac à sable local.
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FlaskConical, X } from "lucide-react";
-import { CategoryId, Merchant, Product, Status } from "./data";
+import { CategoryId, Merchant, Product, Status, ENSEIGNE_ON } from "./data";
 import { useStore, StoreCtx, State } from "./store";
 
 const H_STD = ["Lun–Ven · 8h30 – 18h00", "Samedi · 8h30 – 12h30", "Dimanche · Fermé"];
@@ -123,8 +123,8 @@ PRODUCTS.push(
 );
 
 // Identifiants préfixés « demo- » : impossible de les confondre avec de vraies fiches
-const DEMO_MERCHANTS: Merchant[] = MERCHANTS.map((m) => ({ ...m, id: "demo-" + m.id }));
-const DEMO_PRODUCTS: Product[] = PRODUCTS.map((p) => ({
+const DEMO_MERCHANTS: Merchant[] = MERCHANTS.filter((m) => ENSEIGNE_ON || m.plan !== "enseigne").map((m) => ({ ...m, id: "demo-" + m.id }));
+const DEMO_PRODUCTS: Product[] = PRODUCTS.filter((p) => ENSEIGNE_ON || p.merchantId !== "m-hyper").map((p) => ({
   ...p, id: "demo-" + p.id, merchantId: "demo-" + p.merchantId,
   tryOn: p.category === "mode" || p.category === "sneakers" || p.id === "p034",
 }));
