@@ -111,9 +111,19 @@ export function Modal({ open, onClose, children, title, wide, side }: any) {
     document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; };
   }, [open]);
+  // Clavier du téléphone ouvert : la fenêtre se cale sur la partie visible de l'écran (sinon iOS la cache sous le clavier)
+  const [vv, setVv] = useState<{ top: number; h: number } | null>(null);
+  useEffect(() => {
+    const v = (window as any).visualViewport;
+    if (!open || !v) return;
+    const upd = () => setVv(v.height < window.innerHeight - 1 || v.offsetTop > 0 ? { top: v.offsetTop, h: v.height } : null);
+    upd();
+    v.addEventListener("resize", upd); v.addEventListener("scroll", upd);
+    return () => { v.removeEventListener("resize", upd); v.removeEventListener("scroll", upd); setVv(null); };
+  }, [open]);
   if (!open) return null;
   return (
-    <div className={cx("overlay", side && "overlay-side")} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={cx("overlay", side && "overlay-side", vv && "overlay-kb")} style={vv ? { top: vv.top, height: vv.h, bottom: "auto" } : undefined} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={cx("modal", wide && "modal-wide", side && "modal-side")} role="dialog" aria-modal="true" aria-label={title}>
         {title && (
           <div className="modal-head">
