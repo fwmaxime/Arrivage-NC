@@ -11,7 +11,7 @@ import { ImportPage } from "./import";
 import { LiveStockPage } from "./live";
 import { can as roleCan, ROUTE_PERM, roleById } from "./staff";
 const roleName = (r: any) => roleById(r).name;
-import { StoreProvider, useStore, myMerchants, myStaffRow } from "./store";
+import { StoreProvider, useStore, myMerchants, myStaffRow, hasSession } from "./store";
 import { AuthModal, NeedAccount } from "./auth";
 import { NavCtx, Mode, Route } from "./nav";
 import { Logo, Toasts, cx, IconBtn, Modal, Btn, MerchantLogo } from "./ui";
@@ -119,7 +119,7 @@ function ConsumerShell({ route, go }: any) {
             <button className="locbtn" onClick={() => setLoc(true)}><MapPin size={15} /><span>{s.profile.commune || "Toute la Calédonie"}</span><ChevronDown size={14} className="hide-xs" /></button>
             {hasRes && <div className="bell-wrap show-md"><IconBtn icon={ShoppingBag} label="Mes réservations" active={route.name === "orders"} onClick={() => go("orders")} />{resActive > 0 && <span className="badge">{resActive}</span>}</div>}
             <div className="bell-wrap"><IconBtn icon={Bell} label="Notifications" onClick={() => setNotif(true)} />{unread > 0 && <span className="badge">{unread}</span>}</div>
-            {s.me ? <IconBtn icon={User} label="Mon compte" className="hide-md" active={route.name === "profile"} onClick={() => go("profile")} /> : <button className="btn btn-primary btn-sm chead-login" onClick={() => openAuth()}><User size={15} /><span className="hide-xs">Se connecter</span></button>}
+            {s.me || (!s.ready && hasSession()) ? <IconBtn icon={User} label="Mon compte" className="hide-md" active={route.name === "profile"} onClick={() => go("profile")} /> : <button className="btn btn-primary btn-sm chead-login" onClick={() => openAuth()}><User size={15} /><span className="hide-xs">Se connecter</span></button>}
           </div>
         </div>
       </header>
@@ -185,6 +185,8 @@ function MerchantShellIn({ route, go }: any) {
     { n: "team", l: "Équipe", s: "Équipe", i: UsersIco, lock: !plan.can.team },
     { n: "shop", l: "Ma fiche", s: "Ma fiche", i: Settings },
   ].filter((x) => !acting || ROUTE_PERM[x.n] == null || roleCan(acting.role, ROUTE_PERM[x.n]!));
+  // 4e onglet du bas : « Demande » si le forfait l'inclut, sinon « Recherchés » (gratuit) plutôt qu'une page verrouillée
+  const bnMain = plan.can.demand ? BN_MAIN : BN_MAIN.map((n) => n === "demand" ? "wanted" : n);
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [route.name]);
   const blocked = acting && ROUTE_PERM[route.name] != null && !roleCan(acting.role, ROUTE_PERM[route.name]!);
@@ -229,10 +231,10 @@ function MerchantShellIn({ route, go }: any) {
         <main key={route.name + (route.params?.id || "")}>{page}</main>
       </div>
       <nav className="bottomnav show-md">
-        {items.filter((x) => BN_MAIN.includes(x.n)).map((x) => <button key={x.n} className={cx(route.name === x.n && "is-on", x.cta && "bn-cta")} onClick={() => go(x.n, {})}><span className="bn-ico"><x.i size={20} />{x.badge ? <span className="badge">{x.badge}</span> : null}</span><span>{x.s}</span></button>)}
-        <MoreButton items={items.filter((x) => !BN_MAIN.includes(x.n))} route={route} onOpen={() => setMore(true)} />
+        {items.filter((x) => bnMain.includes(x.n)).map((x) => <button key={x.n} className={cx(route.name === x.n && "is-on", x.cta && "bn-cta")} onClick={() => go(x.n, {})}><span className="bn-ico"><x.i size={20} />{x.badge ? <span className="badge">{x.badge}</span> : null}</span><span>{x.s}</span></button>)}
+        <MoreButton items={items.filter((x) => !bnMain.includes(x.n))} route={route} onOpen={() => setMore(true)} />
       </nav>
-      <MoreSheet open={more} onClose={() => setMore(false)} groups={groupItems(items.filter((x) => !BN_MAIN.includes(x.n)), MERCHANT_GROUPS)} active={route.name} go={go} />
+      <MoreSheet open={more} onClose={() => setMore(false)} groups={groupItems(items.filter((x) => !bnMain.includes(x.n)), MERCHANT_GROUPS)} active={route.name} go={go} />
     </div>
   );
 }
@@ -241,7 +243,7 @@ function MerchantShellIn({ route, go }: any) {
 const ME_PAGES = ["me", "alerts", "favorites", "profile", "orders"];
 const BN_MAIN = ["dashboard", "posts", "publish", "demand"];
 const ADMIN_MAIN = ["overview", "merchants", "reports", "reviews"];
-const MERCHANT_GROUPS: [string, string[]][] = [["Ma boutique", ["shop", "live", "import", "reviews"]], ["Clients", ["wanted", "moderation", "reservations"]], ["Compte", ["plans", "team"]]];
+const MERCHANT_GROUPS: [string, string[]][] = [["Ma boutique", ["shop", "live", "import", "reviews"]], ["Clients", ["demand", "wanted", "moderation", "reservations"]], ["Compte", ["plans", "team"]]];
 const ADMIN_GROUPS: [string, string[]][] = [["Plateforme", ["users", "posts", "categories", "wanted", "checks"]], ["Outils", ["finance", "ideas", "fetes"]]];
 function groupItems(items: any[], groups: [string, string[]][]) {
   return groups.map(([title, names]) => ({ title, items: names.map((n) => items.find((x) => x.n === n)).filter(Boolean) })).filter((g) => g.items.length);
@@ -369,7 +371,7 @@ function App() {
   useApplyFete(festive ? fete.fete : null);
   const standby = useStandby();
   const blockGate = useBlockGate();
-  if (standby.loading) return <StandbySplash />;
+  if (standby.loading || (!s.ready && ui.mode !== "consumer")) return <StandbySplash />; // Pro et Admin : attendre de savoir qui est connecté
   if (blockGate) return <NavCtx.Provider value={{ mode, route, go, back, setMode }}><BlockedPage /><Toasts /><AuthModal /></NavCtx.Provider>;
   if (standby.gate) return <NavCtx.Provider value={{ mode, route, go, back, setMode }}><StandbyPage /><Toasts /><AuthModal /></NavCtx.Provider>;
   return (

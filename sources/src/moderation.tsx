@@ -3,7 +3,7 @@ import { Ban, UserX, Flag, Check, EyeOff, Eye, Phone, Mail, Copy, Send, Pencil, 
 import { useStore, Report, ReportEvent, ReportStatus } from "./store";
 import { useNav } from "./nav";
 import { FilterTag } from "./navkit";
-import { STATUSES, fmtXPF, fmtRel, catById, Product } from "./data";
+import { STATUSES, fmtXPF, fmtRel, catById, Product, pl } from "./data";
 import { Btn, Segmented, StatusPill, ProductVisual, MerchantLogo, Empty, Modal, Field, Chip, cx } from "./ui";
 import { StatePill, useMe } from "./merchant";
 
@@ -270,7 +270,7 @@ function ReportDesk({ id, onClose }: { id: string | null; onClose: () => void })
                 <div className="lbl" style={{ marginTop: 10 }}>Auteur du signalement</div>
                 <div className="reporter">
                   <UserX size={16} />
-                  <div><strong>{reporterLabel}</strong><span className="muted small">{reporterCount} signalement(s) envoyé(s) · {reporterRejected} classé(s) sans suite</span></div>
+                  <div><strong>{reporterLabel}</strong><span className="muted small">{pl(reporterCount, "signalement envoyé", "signalements envoyés")} · {pl(reporterRejected, "classé sans suite", "classés sans suite")}</span></div>
                   {reporterBlocked ? <span className="pill pill-sm pill-red"><i />Bloqué</span> : <span className="pill pill-sm pill-green"><i />Actif</span>}
                 </div>
                 {reporterBlocked

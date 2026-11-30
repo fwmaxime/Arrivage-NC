@@ -137,6 +137,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
 // Attribut data-theme d'origine (fourni par l'hôte), restauré en mode automatique
 const HOST_ATTR = typeof document !== "undefined" ? document.documentElement.getAttribute("data-theme") : null;
+// Polices des thèmes Moderne, Éditorial et Doux : chargées seulement quand on en a besoin (la page n'embarque que celles d'ARRIVAGE)
+let extraFonts = false;
+export function loadExtraFonts() {
+  if (extraFonts || typeof document === "undefined") return;
+  extraFonts = true;
+  const l = document.createElement("link");
+  l.rel = "stylesheet";
+  l.href = "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito:wght@400;500;600;700;800&display=swap";
+  document.head.appendChild(l);
+}
 const APPLIED = new Set<string>();
 const prefersDark = () => { try { return window.matchMedia("(prefers-color-scheme: dark)").matches; } catch { return false; } };
 
@@ -156,6 +166,7 @@ export function useApplyTheme(mode: Mode, fete?: { id: string; brand: string; ac
     return () => mq?.removeEventListener?.("change", h);
   }, []);
   useEffect(() => {
+    if (t.font !== "arrivage") loadExtraFonts();
     const root = document.documentElement;
     let dark: boolean;
     if (t.mode === "auto") {
@@ -216,6 +227,7 @@ export function ThemeSettings() {
   const { mode } = useContext(NavCtx);
   const { store, theme, set, setLinked, resetSpace } = useTheme();
   const t = theme(mode);
+  useEffect(() => loadExtraFonts(), []); // aperçus « Aa » des polices
   const preset = PRESETS.find((p) => p.id === t.preset);
   const warnings: string[] = [];
   if (t.mode !== "dark" && contrast(t.brand, t.paper) < 3) warnings.push("La couleur principale ressort peu sur le fond : les boutons et titres en couleur seront difficiles à lire.");

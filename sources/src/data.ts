@@ -39,7 +39,7 @@ export const STATUSES: { id: Status; label: string }[] = [
   { id: "new", label: "Nouvel arrivage" },
   { id: "restock", label: "De retour en stock" },
   { id: "soon", label: "Bientôt disponible" },
-  { id: "limited", label: "Stock limité" },
+  { id: "limited", label: "Plus que quelques-uns" },
   { id: "out", label: "Épuisé" },
 ];
 export const statusLabel = (s: string) => STATUSES.find((x) => x.id === s)?.label || s;
@@ -169,3 +169,6 @@ export const buyLink = (p: { buyUrl?: string; tryOn?: boolean }, m?: { shopUrl?:
 export const planRequests = (list: Merchant[]): Merchant[] => list.filter((m) => m.planRequest && m.planRequest !== m.plan && (m.status === "active" || m.status === "suspended"))
   .sort((a, b) => +new Date(a.planRequestAt || 0) - +new Date(b.planRequestAt || 0));
 
+
+// Nombre + mot accordé : pl(2, "signalement ouvert", "signalements ouverts") → « 2 signalements ouverts » (plus de « (s) »)
+export const pl = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
