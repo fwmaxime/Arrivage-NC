@@ -37,7 +37,7 @@ export type Status = "today" | "new" | "restock" | "soon" | "limited" | "out";
 export const STATUSES: { id: Status; label: string }[] = [
   { id: "today", label: "Arrivé aujourd'hui" },
   { id: "new", label: "Nouvel arrivage" },
-  { id: "restock", label: "Réapprovisionnement" },
+  { id: "restock", label: "De retour en stock" },
   { id: "soon", label: "Bientôt disponible" },
   { id: "limited", label: "Stock limité" },
   { id: "out", label: "Épuisé" },
@@ -75,7 +75,7 @@ export function statusText(status: string, arrivedAt?: string) {
   if (n < 0 && status !== "out") return arrivesIn(arrivedAt);
   switch (status) {
     case "today": case "new": return n <= 0 ? "Arrivé aujourd'hui" : "Arrivé " + ago(n);
-    case "restock": return n <= 0 ? "Réassort aujourd'hui" : "Réassort " + ago(n);
+    case "restock": return "De retour " + ago(n);
     case "soon": return n === 0 ? "Arrive aujourd'hui" : "Arrivage annoncé, à confirmer";
     default: return statusLabel(status);
   }
