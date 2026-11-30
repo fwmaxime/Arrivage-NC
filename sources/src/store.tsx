@@ -43,9 +43,35 @@ export interface State {
   lastSeen?: string | null;
   me: Me | null;
   ready: boolean;
+  cached?: boolean; // catalogue de la visite précédente affiché en attendant le serveur
 }
 
 const LOCAL_KEY = "arrivage-local-v1";
+// Catalogue public de la dernière visite (commerces actifs, produits en ligne, avis publiés, réglages) :
+// la page s'affiche aussitôt avec, puis se met à jour dès que le serveur répond (ouverture quasi instantanée, surtout en appli).
+const CACHE_KEY = "arrivage-catalogue-v1";
+const CACHE_MAX_AGE = 3 * 864e5;
+export const hasSession = () => { try { return !!localStorage.getItem("arrivage-auth"); } catch { return false; } };
+function loadCache(): Partial<State> | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+    if (!c || !c.at || Date.now() - c.at > CACHE_MAX_AGE || !Array.isArray(c.products)) return null;
+    return { merchants: c.merchants || [], products: c.products, reviews: c.reviews || [], settings: c.settings || {}, categories: c.categories || [], cached: true };
+  } catch { return null; }
+}
+function saveCache(s: State) {
+  try {
+    const merchants = s.merchants.filter((m) => m.status === "active");
+    const ok = new Set(merchants.map((m) => m.id));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({
+      at: Date.now(), merchants,
+      products: s.products.filter((p) => p.state === "published" && ok.has(p.merchantId)),
+      reviews: s.reviews.filter((r: any) => r.status === "published"),
+      settings: s.settings, categories: s.categories,
+    }));
+  } catch { try { localStorage.removeItem(CACHE_KEY); } catch {} } // stockage plein : on s'en passe
+}
+export const clearCache = () => { try { localStorage.removeItem(CACHE_KEY); } catch {} };
 const USER_KEYS = ["favorites", "follows", "alerts", "notifications", "profile", "searchLog", "fin", "savedScenarios", "currentMerchant", "actAs", "lastSeen"] as const;
 const COLLS = ["merchants", "products", "reservations", "reviews", "reports", "staff", "activity"] as const;
 type Coll = typeof COLLS[number];
@@ -163,17 +189,18 @@ const C = createContext<Ctx>(null as any);
 export const StoreCtx = C;
 export const useStore = () => useContext(C);
 
+let fetchFailed = false; // une lecture a échoué (réseau) : on garde le catalogue en cache plutôt qu'une page vide
 async function fetchColl(t: string, opts?: { order?: boolean }) {
   let q: any = sb!.from(t).select("id,data");
   if (opts?.order) q = q.order("created_at", { ascending: false }).limit(200);
   else q = q.limit(10000);
   const { data, error } = await q;
-  if (error) { console.warn("Lecture", t, error.message); return []; }
+  if (error) { console.warn("Lecture", t, error.message); fetchFailed = true; return []; }
   return (data || []).map((r: any) => ({ ...r.data, id: r.id }));
 }
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [s, setS] = useState<State>(() => mergeUser(initialState(), loadLocal()));
+  const [s, setS] = useState<State>(() => { const st = mergeUser(initialState(), loadLocal()); const c = sb ? loadCache() : null; return c ? { ...st, ...c } : st; });
   const [storageOk] = useState(true);
   const [toasts, setToasts] = useState<{ id: string; msg: string; tone: string }[]>([]);
   const [auth, setAuth] = useState<AuthPrompt | null>(null);
@@ -199,6 +226,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const loadAll = useCallback(async (me: Me | null, savedUser?: any) => {
     if (!sb) { setS((x) => ({ ...x, ready: true })); return; }
     const admin = me?.role === "admin";
+    fetchFailed = false;
     const [merchants, products, reviews, cfg, reservations, reports, staff, activity, profiles, states] = await Promise.all([
       fetchColl("merchants"), fetchColl("products"), fetchColl("reviews"),
       sb.from("config").select("data").eq("id", "main").maybeSingle().then((r) => r.data?.data || {}),
@@ -224,7 +252,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (me) setTimeout(() => migratePhotos(), 3000);
 
     setS((prev) => {
-      let next: State = { ...prev, merchants, products, reviews, reservations, reports, staff, activity, users, settings, categories, me, ready: true };
+      const keep = fetchFailed && prev.cached; // hors connexion : on garde le catalogue de la dernière visite
+      let next: State = { ...prev, ...(keep ? {} : { merchants, products, reviews }), reservations, reports, staff, activity, users, settings, categories, me, ready: true };
       if (savedUser !== undefined) {
         next = mergeUser(next, savedUser);
         // première connexion : on garde favoris et alertes faits sans compte
@@ -243,12 +272,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       next.merchants = next.merchants.map((m) => next.follows.includes(m.id) && m.followersBase > 0 ? { ...m, followersBase: m.followersBase - 1 } : m);
       for (const p of next.products) synced.current.products.set(p.id, stable(p));
       for (const m of next.merchants) synced.current.merchants.set(m.id, stable(m));
+      if (keep) for (const r of next.reviews) synced.current.reviews.set(r.id, stable(r));
       // commerce courant
       const mine = me ? myMerchants({ ...next, me }) : [];
       if (me && !(me.role === "admin" ? next.merchants : mine).some((m) => m.id === next.currentMerchant)) next.currentMerchant = (mine[0] || (me.role === "admin" ? next.merchants[0] : undefined))?.id || "";
       // arrivages programmés arrivés à échéance
       next.products = next.products.map((p) => p.state === "scheduled" && p.scheduledAt && new Date(p.scheduledAt).getTime() <= Date.now() ? { ...p, state: "published", publishedAt: p.scheduledAt, scheduledAt: null } : p);
       next = checkAlerts(next);
+      if (!keep) { next.cached = false; saveCache(next); }
       prevFav.current = { favorites: next.favorites, follows: next.follows, searchLog: next.searchLog };
       return next;
     });

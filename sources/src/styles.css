@@ -320,6 +320,7 @@ p { margin: 0; }
 @media (min-width: 901px) { .explore .quick-strip, .explore .cat-strip { display: none; } }
 .filters { display: flex; flex-direction: column; gap: 20px; }
 .filters-head { display: flex; justify-content: space-between; align-items: center; }
+.modal .filters-head strong { display: none; } .modal .filters-head:not(:has(button)) { display: none; }
 .filters .chip { padding: 5px 10px; font-size: 12.5px; }
 .fgroup { display: flex; flex-direction: column; gap: 8px; }
 .fgroup-l { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
@@ -2064,3 +2065,15 @@ html[data-fete="rentree"] body { background-position: 0 6px; }
 .idea-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .idea-foot label { display: inline-flex; align-items: center; gap: 6px; }
 .idea-head > .row { flex-wrap: nowrap; flex-shrink: 0; }
+
+/* Revue du 30/11 */
+/* Pastilles des cartes : ne passent plus sous le cœur, texte coupé proprement */
+.pcard-top { right: 56px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.pcard-top .pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) { .pcard-top { right: 48px; } }
+/* Liens « Toutes les promos », « Tout le catalogue »… sur une seule ligne */
+.shead > :last-child:not(:first-child) { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 560px) { .shead { flex-wrap: wrap; row-gap: 6px; } .shead > :first-child { flex: 1 1 260px; min-width: 0; } .shead > :last-child:not(:first-child) { margin-left: auto; } }
+@media (max-width: 480px) { .shead h2 { font-size: 20px; } }
+/* Flèche grisée des rails : invisible tant qu'on ne survole pas */
+.harrows-rail button:disabled { opacity: 0 !important; pointer-events: none; }

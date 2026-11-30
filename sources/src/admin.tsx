@@ -5,7 +5,7 @@ import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, AreaChart, Area, XAx
 import { Users, Store, Package, BellRing, Search, Wallet, Flag, Check, Ban, Eye, EyeOff, Star, Trash2, ShieldCheck, Activity as ActIcon, Megaphone, RotateCcw, Info, Calculator } from "lucide-react";
 import { DemandRaw, useStore } from "./store";
 import { useNav } from "./nav";
-import { CATEGORIES, PLANS, plansFor, planById, catById, fmtXPF, fmtNum, fmtRel, norm, planRequests } from "./data";
+import { CATEGORIES, PLANS, plansFor, planById, catById, fmtXPF, fmtNum, fmtRel, norm, planRequests, pl } from "./data";
 import { Btn, IconBtn, Stat, Segmented, StatusPill, ProductVisual, MerchantLogo, Empty, DemoTag, cx, Confirm, Chip, Modal, Field } from "./ui";
 import { StatePill } from "./merchant";
 import { FilterTag } from "./navkit";
@@ -18,16 +18,16 @@ function ToDo() {
   const { s } = useStore();
   const { go } = useNav();
   const items = [
-    { n: s.merchants.filter((m) => m.status === "pending").length, l: "inscription(s) de commerce à valider", run: () => go("merchants", { tab: "pending" }) },
-    { n: planRequests(s.merchants).length, l: "demande(s) de forfait à traiter", run: () => go("merchants", { tab: "plans" }) },
-    { n: s.reports.filter((r) => r.status === "open" || r.status === "fixed").length, l: "signalement(s) ouvert(s)", run: () => go("reports") },
-    { n: s.reviews.filter((r) => r.status === "pending").length, l: "avis à modérer", run: () => go("reviews") },
+    { n: s.merchants.filter((m) => m.status === "pending").length, l: "inscription de commerce à valider", lp: "inscriptions de commerce à valider", run: () => go("merchants", { tab: "pending" }) },
+    { n: planRequests(s.merchants).length, l: "demande de forfait à traiter", lp: "demandes de forfait à traiter", run: () => go("merchants", { tab: "plans" }) },
+    { n: s.reports.filter((r) => r.status === "open" || r.status === "fixed").length, l: "signalement ouvert", lp: "signalements ouverts", run: () => go("reports") },
+    { n: s.reviews.filter((r) => r.status === "pending").length, l: "avis à modérer", lp: "avis à modérer", run: () => go("reviews") },
   ].filter((x) => x.n > 0);
   if (!items.length) return <div className="todo-card is-empty"><Check size={16} /> Rien à traiter pour le moment.</div>;
   return (
     <div className="todo-card">
       <strong>À traiter</strong>
-      <div className="todo-list">{items.map((x) => <button key={x.l} className="todo-item" onClick={x.run}><b>{x.n}</b> {x.l}<span aria-hidden>›</span></button>)}</div>
+      <div className="todo-list">{items.map((x) => <button key={x.l} className="todo-item" onClick={x.run}><b>{x.n}</b> {x.n > 1 ? x.lp : x.l}<span aria-hidden>›</span></button>)}</div>
     </div>
   );
 }
@@ -99,9 +99,9 @@ export function AdminOverview() {
         <div className="panel">
           <div className="panel-head"><h3>À traiter</h3></div>
           <div className="todo">
-            <button onClick={() => go("reports")}><Flag size={16} /><span>{openReports} signalement(s) à traiter · {s.reports.filter((r) => r.status === "waiting").length} en attente boutique</span></button>
-            <button onClick={() => go("merchants")}><ShieldCheck size={16} /><span>{pendingN} inscription(s) à valider · {registered.filter((m) => !m.verified).length} commerce(s) non vérifié(s)</span></button>
-            <button onClick={() => go("posts")}><EyeOff size={16} /><span>{s.products.filter((p) => p.state === "hidden").length} publication(s) masquée(s)</span></button>
+            <button onClick={() => go("reports")}><Flag size={16} /><span>{pl(openReports, "signalement à traiter", "signalements à traiter")} · {s.reports.filter((r) => r.status === "waiting").length} en attente du commerce</span></button>
+            <button onClick={() => go("merchants")}><ShieldCheck size={16} /><span>{pl(pendingN, "inscription à valider", "inscriptions à valider")} · {pl(registered.filter((m) => !m.verified).length, "commerce non vérifié", "commerces non vérifiés")}</span></button>
+            <button onClick={() => go("posts")}><EyeOff size={16} /><span>{pl(s.products.filter((p) => p.state === "hidden").length, "publication masquée", "publications masquées")}</span></button>
           </div>
         </div>
         <AdminReservationsPanel />
@@ -142,7 +142,7 @@ function ResetSiteCard() {
         <Modal open onClose={close} title="Remettre le site à zéro ?">
           <form className="form" onSubmit={run} noValidate>
             <p style={{ marginTop: 0 }}><strong>Toutes les données du site seront effacées définitivement</strong>, sur le site officiel et sur le site de test. Cette action ne peut pas être annulée.</p>
-            <p className="banner-warn" style={{ margin: 0 }}><Info size={15} /> {s.merchants.length} commerce(s) et {s.products.length} annonce(s) seront supprimés, avec les avis, signalements, recherches, retours magasin, statistiques et l'historique.</p>
+            <p className="banner-warn" style={{ margin: 0 }}><Info size={15} /> {pl(s.merchants.length, "commerce", "commerces")} et {pl(s.products.length, "annonce", "annonces")} seront supprimés, avec les avis, signalements, recherches, retours magasin, statistiques et l'historique.</p>
             <p className="muted small" style={{ margin: 0 }}>Gardés : tous les comptes (les commerçants redeviennent clients), les comptes admin, les alertes des clients, les réglages et les catégories. Les favoris et commerces suivis sont vidés.</p>
             <Field label={`Pour confirmer, tapez ${RESET_WORD}`} htmlFor="adm-reset"><input id="adm-reset" autoComplete="off" autoCapitalize="characters" value={txt} onChange={(e) => setTxt(e.target.value)} /></Field>
             {err && <p className="field-err">{err}</p>}
@@ -183,7 +183,7 @@ export function AdminMerchants({ embedded }: { embedded?: boolean }) {
                   {m.status === "active"
                     ? <Btn size="sm" variant="ghost" icon={Ban} onClick={() => upd(m.id, (x) => (x.status = "suspended"), `${m.name} suspendu : ses publications sont retirées du catalogue`)}>Suspendre</Btn>
                     : <Btn size="sm" variant="ghost" icon={Check} onClick={() => upd(m.id, (x) => (x.status = "active"), `${m.name} réactivé`)}>Réactiver</Btn>}
-                  <IconBtn icon={Trash2} label="Supprimer le commerce" onClick={() => { const n = s.products.filter((p) => p.merchantId === m.id).length; setDel({ kind: "merchant", id: m.id, name: m.name, extra: n ? `${n} annonce(s) seront supprimées avec lui.` : undefined }); }} />
+                  <IconBtn icon={Trash2} label="Supprimer le commerce" onClick={() => { const n = s.products.filter((p) => p.merchantId === m.id).length; setDel({ kind: "merchant", id: m.id, name: m.name, extra: n ? (n > 1 ? `${n} annonces seront supprimées avec lui.` : "1 annonce sera supprimée avec lui.") : undefined }); }} />
                 </td>
               </tr>
             ))}
@@ -235,7 +235,7 @@ export function AdminUsers({ params }: { params?: any } = {}) {
   const list = s.users.filter((u) => !q || norm(u.label + " " + u.email).includes(norm(q))).sort((a, b) => +new Date(b.joinedAt) - +new Date(a.joinedAt));
   return (
     <div className="page">
-      <div className="page-head"><div><h1 className="page-title">Utilisateurs</h1><p className="muted">{s.users.length} compte(s). Un compte bloqué est déconnecté dans les secondes qui suivent et ne peut plus accéder au site, ni avec ce compte ni depuis cet appareil.</p></div></div>
+      <div className="page-head"><div><h1 className="page-title">Utilisateurs</h1><p className="muted">{pl(s.users.length, "compte", "comptes")}. Un compte bloqué est déconnecté dans les secondes qui suivent et ne peut plus accéder au site, ni avec ce compte ni depuis cet appareil.</p></div></div>
       <div className="search search-inline" style={{ maxWidth: 360, marginBottom: 16 }}><Search size={18} className="search-ico" /><input id="au-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom ou e-mail" aria-label="Rechercher" /></div>
       <div className="table-scroll panel p0">
         <table className="admin-table">
@@ -315,7 +315,7 @@ export function AdminCategories() {
           return (
             <div key={c.id} className={cx("cat-adm", !st.active && "is-off")}>
               <span className="cat-ico" style={{ background: c.tint }}><c.icon size={18} /></span>
-              <div><strong>{c.label}</strong><span className="muted small">{n} publication(s)</span></div>
+              <div><strong>{c.label}</strong><span className="muted small">{pl(n, "publication", "publications")}</span></div>
               <label className="switch-row"><input type="checkbox" checked={st.active} onChange={() => { mutate((d) => { const x = d.categories.find((y) => y.id === c.id)!; x.active = !x.active; }); toast(st.active ? `${c.label} désactivée` : `${c.label} activée`, "info"); }} aria-label={`Activer ${c.label}`} /><span className="switch" /></label>
             </div>
           );

@@ -48,7 +48,7 @@ function matchStatus(v: string, date: Date | null): Status {
   if (!x) return date && date.getTime() > Date.now() + 864e5 ? "soon" : "today";
   if (/bient|prevu|a venir|arrivage prevu|commande/.test(x)) return "soon";
   if (/epuis|rupture/.test(x)) return "out";
-  if (/limit|derni/.test(x)) return "limited";
+  if (/limit|derni|quelques/.test(x)) return "limited";
   if (/reappro|retour/.test(x)) return "restock";
   if (/nouv/.test(x)) return "new";
   return "today";

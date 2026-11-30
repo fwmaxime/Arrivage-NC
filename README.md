@@ -7,7 +7,7 @@ Site : https://arrivagenc.com (GitHub Pages, branche `main`, racine).
 **Stand-by** : un administrateur peut mettre le site en pause depuis l'espace Admin (Vue d'ensemble > « Mettre en stand-by »). Les visiteurs voient « Bientôt de retour », les admins voient toujours le site, et le site de test `demo-x7q4/` n'est pas concerné.
 
 Remettre en maintenance à la main (secours) : `cp maintenance.html index.html && git commit -am "Maintenance" && git push`.
-Mettre à jour le site officiel après un build : `bash sources/build.sh "$PWD/demo-x7q4/index.html" && grep -v 'name="robots"' demo-x7q4/index.html > index.html`.
+Mettre à jour le site officiel après un build : `bash sources/build.sh "$PWD/demo-x7q4/index.html" && grep -v 'name="robots"' demo-x7q4/index.html > index.html && cp demo-x7q4/version.json version.json`.
 
 **Appli installable et nouvelle identité sur le site officiel depuis le 28/11/2026** (PR 15).
 
@@ -49,6 +49,19 @@ git mv -f demo-x7q4/index.html index.html && git commit -m "Remise en ligne du p
 - **Stock sans chiffre côté clients** (30/11/2026) : la fiche produit n'affiche plus la quantité saisie par le commerçant (« 12 unités en stock » devenait faux à chaque vente). Les clients voient « En stock », « Plus que quelques-uns » (stock limité ; « Dernières parts » pour les restaurants) ou « Épuisé », avec la date de mise à jour. Le commerçant change l'état en un geste dans Mes publications ; la quantité reste facultative et visible par lui seul.
 - **« Arrive dans N jours »** (29/11/2026, `isUpcoming` / `arrivesIn` dans `sources/src/data.ts`) : un arrivage publié avec une date à venir (quel que soit le statut choisi) affiche « Arrive demain » ou « Arrive dans N jours » sur les cartes, la fiche produit, « À la une », « Bientôt en magasin » et dans Pro > Publications ; il compte comme « Bientôt disponible » (filtres, hors « En stock ») jusqu'au jour J, puis reprend son statut. Jours comptés à l'heure de Nouméa. Aucun changement Supabase.
 - **Comment ça marche** (`sources/src/how.tsx`) : bandeau refermable sur l'accueil (3 étapes, créer un compte, je suis commerçant) et page `#/comment-ca-marche` avec onglets client / commerçant et questions fréquentes. Lien aussi en pied de page.
+
+## Revue complète du 30/11/2026 (fluidité et incohérences)
+
+- **Ouverture instantanée** : le catalogue public de la dernière visite (commerces actifs, produits en ligne, avis publiés, réglages) est gardé sur l'appareil (`arrivage-catalogue-v1`, `loadCache`/`saveCache` dans `store.tsx`). Dès la 2e visite, l'accueil s'affiche tout de suite puis se met à jour quand le serveur répond ; sans connexion, on voit le dernier catalogue au lieu d'une page vide. Pro et Admin attendent toujours de savoir qui est connecté ; si le site était en stand-by ou l'appareil bloqué, l'écran de chargement reste affiché comme avant.
+- **Mises à jour du site** : la page consulte `version.json` (quelques octets, écrit par `build.sh`) au lieu de retélécharger toute la page toutes les 2 minutes. Penser à copier `demo-x7q4/version.json` à la racine (commande ci-dessus).
+- **Polices** : seules Inter et Inter Tight sont chargées, sans bloquer l'affichage ; les polices des thèmes Moderne, Éditorial et Doux se chargent quand on les choisit.
+- Bouton « Filtres » visible aussi sur iPad et tablette (il manquait entre 641 et 900 px de large), titre « Filtres » plus en double dans la fenêtre.
+- « Plus que quelques-uns » partout côté client (pastilles et filtres), comme sur la fiche produit ; les boutons rapides du commerçant gardent « Stock limité ».
+- Les 33 communes de Nouvelle-Calédonie (il n'y en avait que 13).
+- Espace Pro sur téléphone : le 4e onglet est « Recherchés » si le forfait n'inclut pas « Demande » (plus de page verrouillée dans la barre du bas).
+- Chronomètre retiré du formulaire « Publier un arrivage » (il faisait aussi ralentir la saisie sur téléphone en redessinant la page chaque seconde).
+- Plus de « (s) » : `pl(n, "singulier", "pluriel")` dans `data.ts`.
+- Notifications vides : bouton « Créer une alerte », sans onglets inutiles. Pastilles des cartes coupées proprement avant le cœur. Liens « Toutes les promos »… sur une ligne. Profil : commune en liste déroulante, « Inscrire mon commerce » retiré (déjà en pied de page).
 
 ## Forfait Enseigne et stock en direct (30/11/2026, MIS DE CÔTÉ)
 

@@ -108,12 +108,12 @@ export function NotificationsPanel({ open, onClose }: any) {
   const list = s.notifications.filter((n) => tab === "all" || !n.read);
   return (
     <Modal open={open} onClose={onClose} title="Notifications" side>
-      <div className="row-between" style={{ marginBottom: 12 }}>
+      {s.notifications.length > 0 && <div className="row-between notif-bar" style={{ marginBottom: 12 }}>
         <Segmented size="sm" value={tab} onChange={setTab} options={[{ v: "all", l: "Toutes" }, { v: "unread", l: `Non lues (${s.notifications.filter((n) => !n.read).length})` }]} />
-        <button className="link" onClick={() => mutate((d) => d.notifications.forEach((n) => (n.read = true)))}>Tout marquer comme lu</button>
-      </div>
+        {s.notifications.some((n) => !n.read) && <button className="link" onClick={() => mutate((d) => d.notifications.forEach((n) => (n.read = true)))}>Tout marquer lu</button>}
+      </div>}
       <p className="note"><Info size={14} /> Vos alertes et commerces suivis sont vérifiés à chaque visite sur ARRIVAGE.</p>
-      {!list.length && <Empty icon={Bell} title="Aucune notification" body="Créez une alerte pour être prévenu dès qu'un produit arrive." />}
+      {!list.length && <Empty icon={Bell} title={tab === "unread" ? "Tout est lu" : "Aucune notification"} body="Créez une alerte pour être prévenu dès qu'un produit arrive." action={<Btn variant="outline" icon={BellRing} onClick={() => { onClose(); go("alerts"); }}>Créer une alerte</Btn>} />}
       <div className="notifs">
         {list.map((n) => (
           <div key={n.id} className={cx("notif", !n.read && "is-unread")}>
@@ -332,7 +332,7 @@ export function Explore({ params }: any) {
           <div className="toolbar">
             <span className="muted"><strong className="fg">{results.length}</strong> produit{results.length > 1 ? "s" : ""}</span>
             <div className="toolbar-r">
-              <Btn variant="outline" size="sm" icon={SlidersHorizontal} className="show-sm" onClick={() => setSheet(true)}>Filtres{activeCount ? ` (${activeCount})` : ""}</Btn>
+              <Btn variant="outline" size="sm" icon={SlidersHorizontal} className="show-md" onClick={() => setSheet(true)}>Filtres{activeCount ? ` (${activeCount})` : ""}</Btn>
               <select id="sort" className="select" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value })} aria-label="Trier">
                 {SORT_OPTS.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
               </select>
@@ -865,8 +865,8 @@ export function ProfilePage() {
       <h1 className="page-title">Profil</h1>
       <AccountSection />
       <section className="sec">
-        <SectionHead title="Ma commune" />
-        <div className="chips-wrap"><Chip active={!s.profile.commune} onClick={() => mutate((d) => { d.profile.commune = ""; })}>Toute la Calédonie</Chip>{COMMUNES.map((c) => <Chip key={c} active={s.profile.commune === c} onClick={() => mutate((d) => { d.profile.commune = c; })}>{c}</Chip>)}</div>
+        <SectionHead title="Ma commune" sub="Les arrivages proches sont mis en avant" />
+        <select className="select" style={{ maxWidth: 320 }} value={s.profile.commune || ""} onChange={(e) => mutate((d) => { d.profile.commune = e.target.value; })} aria-label="Ma commune"><option value="">Toute la Calédonie</option>{COMMUNES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
       </section>
       <section className="sec">
         <SectionHead title="Centres d'intérêt" sub="Utilisés pour vous proposer des arrivages sur l'accueil" />
@@ -876,12 +876,6 @@ export function ProfilePage() {
         <section className="sec">
           <SectionHead title="Mes réservations" sub="Produits mis de côté en magasin" />
           <Btn variant="outline" icon={ShoppingBag} onClick={() => go("orders")}>Voir mes réservations ({active} en cours)</Btn>
-        </section>
-      )}
-      {!s.merchants.some((m) => m.ownerId && m.ownerId === s.me?.id) && (
-        <section className="sec">
-          <SectionHead title="Vous êtes commerçant ?" sub="Annoncez vos arrivages aux Calédoniens" />
-          <Btn variant="outline" icon={Store} onClick={() => go("signup")}>Inscrire mon commerce</Btn>
         </section>
       )}
       <section className="sec">

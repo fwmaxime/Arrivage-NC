@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { DEAL_KINDS, OCCASIONS, DealKind, dealKind, dealState, dealWhen, dealBadge, dealTitle, isResto, presets, toLocalInput, RESTO_CAT } from "./deals";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, BarChart, Bar, Cell, PieChart, Pie } from "recharts";
-import { CATEGORIES, COMMUNES, STATUSES, PLANS, PUBLIC_PLANS, ENSEIGNE_ON, topPlan, enseignePrice, DemandItem, catById, planById, fmtXPF, fmtNum, fmtRel, fmtDate, norm, Product, Merchant, Status, PlanId, safeUrl, isSoon, isUpcoming, arrivesIn, ncDay, ncMorning } from "./data";
+import { CATEGORIES, COMMUNES, STATUSES, PLANS, PUBLIC_PLANS, ENSEIGNE_ON, topPlan, enseignePrice, DemandItem, catById, planById, fmtXPF, fmtNum, fmtRel, fmtDate, norm, pl as plN, Product, Merchant, Status, PlanId, safeUrl, isSoon, isUpcoming, arrivesIn, ncDay, ncMorning } from "./data";
 import { useStore, alertMatches, newId, tokens, productHay, myMerchants, myStaffRow } from "./store";
 import { useNav } from "./nav";
 import { WantedDashCard } from "./wanted";
@@ -110,7 +110,7 @@ export function MerchantDashboard() {
 
       {me.status !== "active" && <div className="banner-warn"><Info size={16} /> {me.status === "pending" ? "Compte en attente de validation par l'équipe ARRIVAGE : vos publications ne sont pas encore visibles." : "Compte suspendu par la modération : vos publications ne sont plus visibles."}</div>}
       {s.reservations.some((r) => r.merchantId === me.id && r.status === "paid") && (
-        <button className="resbanner" onClick={() => go("reservations")}><ShoppingBag size={18} /> <span><strong>{s.reservations.filter((r) => r.merchantId === me.id && r.status === "paid").length} ancienne(s) réservation(s) encore ouverte(s).</strong> Les réservations n'existent plus : clôturez-les une fois le produit retiré ou annulé.</span><strong>Voir</strong></button>
+        <button className="resbanner" onClick={() => go("reservations")}><ShoppingBag size={18} /> <span><strong>{(() => { const n = s.reservations.filter((r) => r.merchantId === me.id && r.status === "paid").length; return n > 1 ? `${n} anciennes réservations encore ouvertes.` : "1 ancienne réservation encore ouverte."; })()}</strong> Les réservations n'existent plus : clôturez-les une fois le produit retiré ou annulé.</span><strong>Voir</strong></button>
       )}
       {s.reports.some((r) => r.merchantUnread && mine.some((p) => p.id === r.productId)) && (
         <button className="modbanner" onClick={() => go("moderation")}><Info size={16} /> <span>Vous avez un nouveau message de la modération concernant une publication signalée.</span><strong>Voir</strong></button>
@@ -248,9 +248,8 @@ export function PostsPage({ params }: { params?: any } = {}) {
   const publishNow = (p: Product) => {
     if (p.state === "draft" && quotaLeft <= 0) { toast(`Quota du forfait ${plan.name} atteint (${plan.quota} publications ce mois-ci)`, "warn"); return; }
     const m = s.merchants.find((x) => x.id === p.merchantId);
-    const hits = s.alerts.filter((a) => a.active && alertMatches(a, { ...p, state: "published" }, m)).length;
     mutate((d) => { const x = d.products.find((y) => y.id === p.id)!; x.state = "published"; x.scheduledAt = null; x.publishedAt = x.updatedAt = x.createdAt = new Date().toISOString(); publish(d, x); log(d, `${me.name} a publié « ${x.name} »`, "commerçant"); });
-    toast(`« ${p.name} » est en ligne${hits ? ` · ${hits} alerte(s) déclenchée(s)` : ""}`);
+    toast(`« ${p.name} » est en ligne`);
   };
   const duplicate = (p: Product) => {
     const id = "p" + newId();
@@ -264,7 +263,7 @@ export function PostsPage({ params }: { params?: any } = {}) {
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1 className="page-title">Mes publications</h1><p className="muted">{plan.quota ? `${Math.max(0, quotaLeft)} publication(s) restante(s) ce mois-ci sur votre forfait ${plan.name}` : `Publications illimitées avec le forfait ${plan.name}`}</p></div>
+        <div><h1 className="page-title">Mes publications</h1><p className="muted">{plan.quota ? `${plN(Math.max(0, quotaLeft), "publication restante", "publications restantes")} ce mois-ci avec le forfait ${plan.name}` : `Publications illimitées avec le forfait ${plan.name}`}</p></div>
         {!stockOnly && <div className="row"><Btn variant="outline" icon={isResto(me) ? UtensilsCrossed : Flame} onClick={() => go("publish", { deal: 1 })}>{isResto(me) ? "Nouvelle offre" : "Créer une promo"}</Btn></div>}
       </div>
       <div className="posts-tools">
@@ -368,10 +367,7 @@ export function PublishPage({ params }: any) {
   const setD = (k: string, v: any) => setF((x) => ({ ...x, deal: { ...x.deal, [k]: v } }));
   const [err, setErr] = useState<any>({});
   const [imgErr, setImgErr] = useState("");
-  const [started] = useState(Date.now());
-  const [elapsed, setElapsed] = useState(0);
   const [schedOpen, setSchedOpen] = useState(false);
-  useEffect(() => { const t = setInterval(() => setElapsed(Math.round((Date.now() - started) / 1000)), 1000); return () => clearInterval(t); }, []);
   const fileRef = useRef<HTMLInputElement>(null);
   const used = monthCount(s.products, me.id);
   const quotaLeft = plan.quota == null ? Infinity : plan.quota - used;
@@ -430,8 +426,6 @@ export function PublishPage({ params }: any) {
     const p = build();
     if (f.price === "") p.price = 0;
     const m = me;
-    let hits = 0;
-    if (mode === "publish") hits = s.alerts.filter((a) => a.active && alertMatches(a, { ...p, state: "published" }, m)).length;
     const firstPublish = mode === "publish" && (!editing || editing.state !== "published");
     mutate((d) => {
       const nowI = new Date().toISOString();
@@ -447,7 +441,7 @@ export function PublishPage({ params }: any) {
     });
     if (mode === "draft") toast(editing?.state === "published" ? "Modifications enregistrées" : "Brouillon enregistré");
     if (mode === "schedule") toast(`Publication programmée le ${new Date(f.schedule).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}`);
-    if (mode === "publish") toast(firstPublish ? `Publié en ${elapsed} s · visible dans l'espace consommateur${hits ? ` · ${hits} alerte(s) déclenchée(s)` : ""}` : "Publication mise à jour");
+    if (mode === "publish") toast(firstPublish ? "Publié : visible par les clients" : "Publication mise à jour");
     go("posts");
   };
 
@@ -460,7 +454,6 @@ export function PublishPage({ params }: any) {
     <div className="page">
       <div className="page-head">
         <div><h1 className="page-title">{editing ? (params?.deal && !editing.deal ? "Mettre en promotion" : "Modifier la publication") : isRestoCat ? "Publier une offre du restaurant" : dealOn ? "Créer une promotion" : "Publier un arrivage"}</h1><p className="muted">{editing ? "Les modifications sont visibles immédiatement côté consommateur." : dealOn ? "L'offre apparaît chez les clients entre les dates choisies, puis disparaît toute seule." : "Remplissez l'essentiel, le reste est facultatif."}</p></div>
-        {!editing && <div className="timer" title="Temps de saisie"><Timer size={15} /> {elapsed} s</div>}
       </div>
       <div className="publish">
         <form className="form publish-form" onSubmit={(e) => { e.preventDefault(); save("publish"); }} noValidate>
@@ -538,7 +531,7 @@ export function PublishPage({ params }: any) {
             <Btn type="button" variant="outline" icon={Calendar} onClick={() => plan.can.schedule ? setSchedOpen(true) : toast("La programmation est incluse dès le forfait Business", "warn")}>Programmer{!plan.can.schedule && <Lock size={13} />}</Btn>
             <Btn type="submit" variant="accent" icon={Send}>{editing?.state === "published" ? "Mettre à jour" : dealOn ? "Publier l'offre" : "Publier maintenant"}</Btn>
           </div>
-          {plan.quota != null && <p className="micro">{Math.max(0, quotaLeft)} publication(s) restante(s) ce mois-ci · forfait {plan.name}</p>}
+          {plan.quota != null && <p className="micro">{plN(Math.max(0, quotaLeft), "publication restante", "publications restantes")} ce mois-ci · forfait {plan.name}</p>}
         </form>
 
         <aside className="publish-preview">
@@ -614,7 +607,7 @@ function MatchHint({ p }: { p: Product }) {
     <div className="matchhint">
       <Target size={16} />
       <div>
-        {demand.length > 0 ? <strong>Demande locale : « {demand[0].query} » · {demand[0].alerts} alerte(s) active(s) et {demand[0].searches} recherche(s) sur ARRIVAGE.</strong> : <span>Les clients dont l'alerte correspond seront prévenus à leur prochaine visite.</span>}
+        {demand.length > 0 ? <strong>Demande locale : « {demand[0].query} » · {plN(demand[0].alerts, "alerte active", "alertes actives")} et {plN(demand[0].searches, "recherche", "recherches")} sur ARRIVAGE.</strong> : <span>Les clients dont l'alerte correspond seront prévenus à leur prochaine visite.</span>}
       </div>
     </div>
   );

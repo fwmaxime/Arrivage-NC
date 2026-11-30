@@ -28,9 +28,11 @@ export const CATEGORIES: { id: CategoryId; label: string; icon: any; tint: strin
 ];
 export const catById = (id: string) => CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
 
+// Les 33 communes de Nouvelle-Calédonie : le Grand Nouméa d'abord, puis les autres par ordre alphabétique
 export const COMMUNES = [
-  "Nouméa", "Dumbéa", "Païta", "Mont-Dore", "Boulouparis", "La Foa", "Bourail",
-  "Koné", "Koumac", "Poindimié", "Lifou", "Maré", "Ouvéa",
+  "Nouméa", "Dumbéa", "Païta", "Mont-Dore",
+  "Bélep", "Boulouparis", "Bourail", "Canala", "Farino", "Hienghène", "Houaïlou", "Île des Pins", "Kaala-Gomen", "Koné", "Kouaoua", "Koumac",
+  "La Foa", "Lifou", "Maré", "Moindou", "Ouégoa", "Ouvéa", "Poindimié", "Ponérihouen", "Pouébo", "Pouembout", "Poum", "Poya", "Sarraméa", "Thio", "Touho", "Voh", "Yaté",
 ];
 
 export type Status = "today" | "new" | "restock" | "soon" | "limited" | "out";
@@ -39,7 +41,7 @@ export const STATUSES: { id: Status; label: string }[] = [
   { id: "new", label: "Nouvel arrivage" },
   { id: "restock", label: "De retour en stock" },
   { id: "soon", label: "Bientôt disponible" },
-  { id: "limited", label: "Stock limité" },
+  { id: "limited", label: "Plus que quelques-uns" },
   { id: "out", label: "Épuisé" },
 ];
 export const statusLabel = (s: string) => STATUSES.find((x) => x.id === s)?.label || s;
@@ -169,3 +171,6 @@ export const buyLink = (p: { buyUrl?: string; tryOn?: boolean }, m?: { shopUrl?:
 export const planRequests = (list: Merchant[]): Merchant[] => list.filter((m) => m.planRequest && m.planRequest !== m.plan && (m.status === "active" || m.status === "suspended"))
   .sort((a, b) => +new Date(a.planRequestAt || 0) - +new Date(b.planRequestAt || 0));
 
+
+// Nombre + mot accordé : pl(2, "signalement ouvert", "signalements ouverts") → « 2 signalements ouverts » (plus de « (s) »)
+export const pl = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;

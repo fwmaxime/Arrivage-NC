@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { ChevronLeft, ShoppingBag, CreditCard, Undo2, Receipt, Package, Wallet, Eye, Phone, Mail, MapPin, User, CalendarDays, ShieldCheck, Ban, Check, Download, Trash2, ArrowUpRight, ArrowDownLeft, Flag, Activity as ActivityIco, Search, Store, Copy, Star } from "lucide-react";
-import { fmtXPF, fmtNum, fmtRel, planById, PLANS, plansFor, norm, statusLabel } from "./data";
+import { fmtXPF, fmtNum, fmtRel, planById, PLANS, plansFor, norm, statusLabel, pl } from "./data";
 import { useStore } from "./store";
 import { useNav } from "./nav";
 import { Btn, Stat, Segmented, MerchantLogo, Empty, Modal, cx, DemoTag, ProductVisual } from "./ui";
@@ -99,7 +99,7 @@ export function AdminMerchantDetail({ id }: { id: string }) {
           <Btn variant="outline" size="sm" icon={Eye} onClick={() => { mutate((d) => { d.currentMerchant = m.id; }); setMode("merchant", { name: "dashboard" }); }}>Voir son espace</Btn>
           {m.status === "active" ? <Btn variant="ghost" size="sm" icon={Ban} onClick={() => upd((x) => (x.status = "suspended"), `${m.name} suspendu : ses publications sont retirées du catalogue`)}>Suspendre</Btn>
             : m.status === "suspended" ? <Btn variant="ghost" size="sm" icon={Check} onClick={() => upd((x) => (x.status = "active"), `${m.name} réactivé`)}>Réactiver</Btn> : null}
-          <Btn variant="ghost" size="sm" icon={Trash2} className="danger-text" onClick={() => setDel({ kind: "merchant", id: m.id, name: m.name, extra: products.length ? `${products.length} annonce(s) seront supprimées avec lui.` : undefined })}>Supprimer</Btn>
+          <Btn variant="ghost" size="sm" icon={Trash2} className="danger-text" onClick={() => setDel({ kind: "merchant", id: m.id, name: m.name, extra: products.length ? (products.length > 1 ? `${products.length} annonces seront supprimées avec lui.` : "1 annonce sera supprimée avec lui.") : undefined })}>Supprimer</Btn>
         </div>
         <AdminDeleteModal target={del} onClose={() => setDel(null)} onDone={() => go("merchants")} />
       </div>
@@ -113,9 +113,9 @@ export function AdminMerchantDetail({ id }: { id: string }) {
       </div>
 
       <div className="stats">
-        <Stat icon={ShoppingBag} label="Commandes" value={fmtNum(orders.length)} sub={`${pending.length} en cours · ${orders.filter((r) => r.status === "collected").length} retirée(s)`} />
+        <Stat icon={ShoppingBag} label="Commandes" value={fmtNum(orders.length)} sub={`${pending.length} en cours · ${pl(orders.filter((r) => r.status === "collected").length, "retirée", "retirées")}`} />
         <Stat icon={CreditCard} label="Ventes encaissées" value={fmtXPF(gross)} sub="Hors annulations et remboursements" />
-        <Stat icon={Undo2} label="Remboursements" value={fmtXPF(refundSum)} sub={`${refunded.length} commande(s)`} />
+        <Stat icon={Undo2} label="Remboursements" value={fmtXPF(refundSum)} sub={pl(refunded.length, "commande", "commandes")} />
         <Stat icon={Receipt} label="Panier moyen" value={valid.length ? fmtXPF(gross / valid.length) : "—"} />
         <Stat icon={Wallet} label="Abonnement" value={plan.price ? `${fmtXPF(plan.price)} / mois` : "Gratuit"} sub={`${fmtXPF(subTotal)} facturés depuis l'inscription`} />
         <Stat icon={Package} label="Publications" value={fmtNum(products.filter((p) => p.state === "published").length)} sub={`${fmtNum(products.reduce((a, p) => a + p.views, 0))} vues cumulées`} />
@@ -245,7 +245,7 @@ export function AdminMerchantDetail({ id }: { id: string }) {
             <div className="md-line"><User size={14} />{fmtNum(m.followersBase + (s.follows.includes(m.id) ? 1 : 0))} abonnés</div>
             <div className="md-line"><CalendarDays size={14} />Membre depuis {fmtRel(new Date(m.joinedAt).toISOString())}</div>
             <span className="lbl">Modération</span>
-            <div className="md-line"><Flag size={14} />{reportsHere.length} signalement(s) · {reportsHere.filter((r) => r.status === "open" || r.status === "fixed" || r.status === "waiting").length} en cours</div>
+            <div className="md-line"><Flag size={14} />{pl(reportsHere.length, "signalement", "signalements")} · {reportsHere.filter((r) => r.status === "open" || r.status === "fixed" || r.status === "waiting").length} en cours</div>
             {reportsHere.length > 0 && <button className="link small" onClick={() => go("reports")}>Ouvrir les signalements</button>}
           </div>
         </aside>

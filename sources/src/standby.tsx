@@ -5,6 +5,7 @@ import React from "react";
 import { Mail, PauseCircle, PlayCircle, ShieldCheck, Moon } from "lucide-react";
 import { useStore } from "./store";
 import { Btn, cx, Wordmark } from "./ui";
+import { blockedDevice } from "./blocked";
 
 export const isTestSite = () => { try { return /\/demo-x7q4(\/|$)/.test(location.pathname); } catch { return false; } };
 
@@ -13,7 +14,9 @@ export function useStandby() {
   const { s } = useStore();
   if (isTestSite()) return { gate: false, loading: false, on: false };
   const on = !!s.settings.standby;
-  return { on, loading: !s.ready, gate: s.ready && on && s.me?.role !== "admin" };
+  // Avec le catalogue de la visite précédente, on affiche le site tout de suite (sauf si la dernière fois il était en pause ou l'appareil bloqué)
+  const early = !!s.cached && !on && !blockedDevice();
+  return { on, loading: !s.ready && !early, gate: s.ready && on && s.me?.role !== "admin" };
 }
 
 export function StandbyPage() {

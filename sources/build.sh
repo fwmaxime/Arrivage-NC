@@ -28,11 +28,12 @@ const vb=brand.match(/viewBox: "([^"]+)"/)[1], d=brand.match(/ d: "([^"]+)"/)[1]
 const [,,vw,vh]=vb.split(" ").map(Number);
 const boot=`<div class="boot" aria-busy="true"><svg class="wordmark boot-logo" viewBox="${vb}" style="height:clamp(52px,17vw,96px);width:auto;aspect-ratio:${vw} / ${vh}" role="img" aria-label="arrivage."><path d="${d}" fill="currentColor"/><circle cx="${dot[1]}" cy="${dot[2]}" r="${dot[3]}" class="wordmark-dot"/></svg></div>`;
 const sw=`<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>`;
+const BUILD=Date.now().toString(36);
 const html=`<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="${Date.now().toString(36)}">
+<meta name="build" content="${BUILD}">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arrivage NC — Les arrivages des commerces en Nouvelle-Calédonie</title>
@@ -47,7 +48,8 @@ const html=`<!doctype html>
 ${icon}
 ${pwa}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito:wght@400;500;600;700;800&display=swap">
+<!-- Polices ARRIVAGE chargées sans bloquer l affichage ; les polices des autres thèmes (Moderne, Éditorial, Doux) sont chargées seulement si on les choisit (theme.tsx) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 <style>${css}</style>
 </head>
 <body>
@@ -62,5 +64,7 @@ fs.writeFileSync(process.env.OUT,html);
 // Service worker à côté de la page (le manifeste, lui, est propre à chaque dossier : manifest.webmanifest à la racine et dans demo-x7q4/)
 const dir=require("path").dirname(process.env.OUT);
 fs.copyFileSync("pwa/sw.js",dir+"/sw.js");
+// Numéro de version dans un petit fichier : la page le consulte pour savoir si une mise à jour est en ligne (au lieu de retélécharger toute la page)
+fs.writeFileSync(dir+"/version.json",JSON.stringify({build:BUILD}));
 console.log("OK", process.env.OUT, html.length, "octets");
 '
