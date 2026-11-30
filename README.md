@@ -57,7 +57,6 @@ git mv -f demo-x7q4/index.html index.html && git commit -m "Remise en ligne du p
 - **Polices** : seules Inter et Inter Tight sont chargées, sans bloquer l'affichage ; les polices des thèmes Moderne, Éditorial et Doux se chargent quand on les choisit.
 - Bouton « Filtres » visible aussi sur iPad et tablette (il manquait entre 641 et 900 px de large), titre « Filtres » plus en double dans la fenêtre.
 - « Plus que quelques-uns » partout côté client (pastilles et filtres), comme sur la fiche produit ; les boutons rapides du commerçant gardent « Stock limité ».
-- Les 33 communes de Nouvelle-Calédonie (il n'y en avait que 13).
 - Espace Pro sur téléphone : le 4e onglet est « Recherchés » si le forfait n'inclut pas « Demande » (plus de page verrouillée dans la barre du bas).
 - Chronomètre retiré du formulaire « Publier un arrivage » (il faisait aussi ralentir la saisie sur téléphone en redessinant la page chaque seconde).
 - Plus de « (s) » : `pl(n, "singulier", "pluriel")` dans `data.ts`.

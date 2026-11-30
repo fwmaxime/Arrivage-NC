@@ -28,11 +28,9 @@ export const CATEGORIES: { id: CategoryId; label: string; icon: any; tint: strin
 ];
 export const catById = (id: string) => CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
 
-// Les 33 communes de Nouvelle-Calédonie : le Grand Nouméa d'abord, puis les autres par ordre alphabétique
 export const COMMUNES = [
-  "Nouméa", "Dumbéa", "Païta", "Mont-Dore",
-  "Bélep", "Boulouparis", "Bourail", "Canala", "Farino", "Hienghène", "Houaïlou", "Île des Pins", "Kaala-Gomen", "Koné", "Kouaoua", "Koumac",
-  "La Foa", "Lifou", "Maré", "Moindou", "Ouégoa", "Ouvéa", "Poindimié", "Ponérihouen", "Pouébo", "Pouembout", "Poum", "Poya", "Sarraméa", "Thio", "Touho", "Voh", "Yaté",
+  "Nouméa", "Dumbéa", "Païta", "Mont-Dore", "Boulouparis", "La Foa", "Bourail",
+  "Koné", "Koumac", "Poindimié", "Lifou", "Maré", "Ouvéa",
 ];
 
 export type Status = "today" | "new" | "restock" | "soon" | "limited" | "out";
