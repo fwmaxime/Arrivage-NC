@@ -10,6 +10,7 @@ const H_LONG = ["Lun–Sam · 8h00 – 19h00", "Dimanche · 8h00 – 12h00"];
 const H_SHOP = ["Mar–Ven · 9h00 – 18h30", "Samedi · 9h00 – 17h00", "Dim–Lun · Fermé"];
 
 const MERCHANTS: Merchant[] = [
+  { id: "m-hyper", name: "Hyper Lagon", tagline: "Hypermarché, 3 magasins", description: "Exemple fictif d'une grande surface au forfait Enseigne : le stock de chaque magasin est envoyé en direct par le logiciel de caisse.", commune: "Dumbéa", address: "Centre commercial fictif de Dumbéa", hours: H_LONG, phone: "+687 00 40 40", email: "contact@hyper-lagon.demo", categories: ["electromenager", "hightech", "gaming"], color: "#0C253F", ink: "#FCF0DC", shape: "square", plan: "enseigne", status: "active", verified: true, followersBase: 4820, joinedAt: "2026-11-30", addressVerified: true, stores: ["Dumbéa", "Nouméa Centre", "Koné"] },
   { id: "m-pixel", name: "Pixel Lagon", tagline: "High-tech et gaming", description: "Boutique spécialisée en consoles, PC gaming et accessoires. Arrivages hebdomadaires par fret aérien depuis l'Australie et la métropole.", commune: "Nouméa", address: "12 rue fictive des Corsaires, Quartier Latin", hours: H_SHOP, phone: "+687 00 11 24", email: "contact@pixel-lagon.demo", categories: ["gaming", "hightech", "telephonie"], color: "#203C31", ink: "#F5F5F1", shape: "square", plan: "business", status: "active", verified: true, followersBase: 1240, joinedAt: "2026-03-02", addressVerified: false, stores: ["Quartier Latin"] },
   { id: "m-baie", name: "Baie Sneakers", tagline: "Sneakers et streetwear", description: "Sélection de sneakers et de streetwear, éditions limitées et tailles rares. Réservations possibles en boutique.", commune: "Nouméa", address: "4 promenade fictive, Baie-des-Citrons", hours: H_SHOP, phone: "+687 00 22 31", email: "hello@baie-sneakers.demo", categories: ["sneakers", "mode"], color: "#E77938", ink: "#FFFFFF", shape: "round", plan: "premium", status: "active", verified: true, followersBase: 2380, joinedAt: "2026-02-14", addressVerified: false, stores: ["Baie-des-Citrons", "Centre-ville"] },
   { id: "m-comptoir", name: "Comptoir de Tontouta", tagline: "Épicerie fine d'import", description: "Produits importés d'Asie, d'Australie et d'Europe : boissons, snacks, condiments. Arrivage conteneur toutes les trois semaines.", commune: "Païta", address: "Lot fictif 18, zone artisanale", hours: H_LONG, phone: "+687 00 35 02", email: "comptoir@tontouta.demo", categories: ["alimentation"], color: "#6B4E2E", ink: "#F5F5F1", shape: "pill", plan: "starter", status: "active", verified: true, followersBase: 860, joinedAt: "2026-04-21", addressVerified: false, stores: ["Païta"] },
@@ -97,6 +98,14 @@ const dow = new Date(now).getDay();
 const satIn = dow === 6 ? 0 : dow === 0 ? -1 : 6 - dow;
 const wkStart = satIn <= 0 ? h(2) : at(satIn, 0);
 const wkEnd = at(dow === 0 ? 0 : 7 - dow, 23, 59);
+// Grande surface au forfait Enseigne : stock en direct, magasin par magasin
+const LIVE = (code: string, stock: Record<string, number>, mins: number): Partial<Product> => ({ sku: code, stockByStore: stock, qty: Object.values(stock).reduce((a, b) => a + b, 0), syncedAt: new Date(now - mins * 60e3).toISOString(), updatedAt: new Date(now - mins * 60e3).toISOString() });
+PRODUCTS.push(
+  P("Téléviseur 55 pouces 4K QLED", "Samsung", "hightech", "m-hyper", 89990, "today", 4, "Arrivage du jour, garantie 2 ans. Stock mis à jour en direct dans nos trois magasins.", ["tv", "téléviseur", "4k", "samsung"], LIVE("8806095467894", { "Dumbéa": 14, "Nouméa Centre": 3, "Koné": 0 }, 2)),
+  P("Friteuse sans huile 5,5 L", "Philips", "electromenager", "m-hyper", 17990, "restock", 20, "De retour en rayon. Le stock de chaque magasin est affiché en temps réel.", ["airfryer", "friteuse", "cuisine"], LIVE("8710103998771", { "Dumbéa": 22, "Nouméa Centre": 9, "Koné": 4 }, 6)),
+  P("Climatiseur split 9 000 BTU", "LG", "electromenager", "m-hyper", 64990, "limited", 30, "Installation possible sur rendez-vous.", ["climatiseur", "clim", "split"], LIVE("8806098712345", { "Dumbéa": 2, "Nouméa Centre": 1, "Koné": 0 }, 12)),
+  P("Manette sans fil Xbox", "Microsoft", "gaming", "m-hyper", 7990, "new", 50, "Nouvel arrivage, plusieurs coloris.", ["manette", "xbox"], LIVE("0889842654706", { "Dumbéa": 35, "Nouméa Centre": 18, "Koné": 7 }, 1)),
+);
 const R = (name: string, mid: string, price: number, desc: string, tags: string[], deal: Product["deal"], extra: Partial<Product> = {}) =>
   P(name, "Sans marque", "restauration", mid, price, "today", 3, desc, tags, { deal, ...extra });
 PRODUCTS.push(

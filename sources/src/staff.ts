@@ -34,6 +34,8 @@ export const can = (r: Role, p: Perm) => roleById(r).perms.includes(p);
 // Page de l'espace commerçant → permission nécessaire
 export const ROUTE_PERM: Record<string, Perm | null> = {
   dashboard: null, theme: null, posts: "posts", publish: "publish", import: "publish", demand: "stats", wanted: null, reservations: "reservations",
-  reviews: "reviews", moderation: "moderation", plans: "billing", shop: "shop", team: "team",
+  reviews: "reviews", moderation: "moderation", plans: "billing", shop: "shop", team: "team", live: "publish",
 };
 export const MAX_STAFF = 10;
+// 10 membres en Premium, 25 en Enseigne (même règle côté serveur : supabase/enseigne.sql)
+export const maxStaff = (plan?: string) => (plan === "enseigne" ? 25 : MAX_STAFF);

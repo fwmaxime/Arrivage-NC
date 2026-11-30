@@ -5,9 +5,10 @@ import { toHash, fromHash } from "./url";
 import { useBlockGate, BlockedPage } from "./blocked";
 import { HowPage } from "./how";
 import { createRoot } from "react-dom/client";
-import { PartyPopper, Home as HomeI, Compass, BellRing, Heart, Store, Bell, User, MapPin, LayoutDashboard, Package, Plus, Target, Crown, Settings, Calculator, Users, Flag, Layers, ShieldCheck, RotateCcw, Search, X, ChevronDown, Ban, Palette, ShoppingBag, Map as MapIco, Star, FileSpreadsheet, Users as UsersIco, PackageSearch, LayoutGrid, PackageCheck as StoreCheckIco } from "lucide-react";
+import { Radio, PartyPopper, Home as HomeI, Compass, BellRing, Heart, Store, Bell, User, MapPin, LayoutDashboard, Package, Plus, Target, Crown, Settings, Calculator, Users, Flag, Layers, ShieldCheck, RotateCcw, Search, X, ChevronDown, Ban, Palette, ShoppingBag, Map as MapIco, Star, FileSpreadsheet, Users as UsersIco, PackageSearch, LayoutGrid, PackageCheck as StoreCheckIco } from "lucide-react";
 import { TeamPage, ActAsBanner, NoAccess, JoinTeamPage } from "./team";
 import { ImportPage } from "./import";
+import { LiveStockPage } from "./live";
 import { can as roleCan, ROUTE_PERM, roleById } from "./staff";
 const roleName = (r: any) => roleById(r).name;
 import { StoreProvider, useStore, myMerchants, myStaffRow } from "./store";
@@ -172,6 +173,7 @@ function MerchantShellIn({ route, go }: any) {
     { n: "posts", l: "Publications", s: "Publications", i: Package, badge: toCheck },
     { n: "publish", l: "Publier", s: "Publier", i: Plus, cta: true },
     { n: "import", l: "Import", s: "Import", i: FileSpreadsheet, lock: !plan.can.bulkImport },
+    ...(plan.can.live ? [{ n: "live", l: "Stock en direct", s: "En direct", i: Radio }] : []),
     { n: "demand", l: "Demande", s: "Demande", i: Target, lock: !plan.can.demand },
     { n: "wanted", l: "Recherchés", s: "Recherchés", i: PackageSearch },
     // Réservations supprimées le 27/11/2026 : l'entrée ne reste que pour consulter d'anciennes réservations
@@ -188,6 +190,7 @@ function MerchantShellIn({ route, go }: any) {
   const page = blocked ? <NoAccess member={acting!} /> : (() => {
     switch (route.name) {
       case "import": return <ImportPage />;
+      case "live": return <LiveStockPage />;
       case "team": return <TeamPage />;
       case "posts": return <PostsPage params={route.params} />;
       case "publish": return <PublishPage params={route.params} key={route.params?.id || "new"} />;
@@ -237,7 +240,7 @@ function MerchantShellIn({ route, go }: any) {
 const ME_PAGES = ["me", "alerts", "favorites", "profile", "orders"];
 const BN_MAIN = ["dashboard", "posts", "publish", "demand"];
 const ADMIN_MAIN = ["overview", "merchants", "reports", "reviews"];
-const MERCHANT_GROUPS: [string, string[]][] = [["Ma boutique", ["shop", "import", "reviews"]], ["Clients", ["wanted", "moderation", "reservations"]], ["Compte", ["plans", "team"]]];
+const MERCHANT_GROUPS: [string, string[]][] = [["Ma boutique", ["shop", "live", "import", "reviews"]], ["Clients", ["wanted", "moderation", "reservations"]], ["Compte", ["plans", "team"]]];
 const ADMIN_GROUPS: [string, string[]][] = [["Plateforme", ["users", "posts", "categories", "wanted", "checks"]], ["Outils", ["finance", "fetes"]]];
 function groupItems(items: any[], groups: [string, string[]][]) {
   return groups.map(([title, names]) => ({ title, items: names.map((n) => items.find((x) => x.n === n)).filter(Boolean) })).filter((g) => g.items.length);

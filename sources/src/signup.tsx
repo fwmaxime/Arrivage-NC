@@ -3,7 +3,7 @@ import { toHash } from "./url";
 import { Plus, Check, X, Store, Info, Clock, ShieldCheck, UserPlus, Phone, Mail, MapPin, ChevronLeft } from "lucide-react";
 import { useStore, newId } from "./store";
 import { useNav } from "./nav";
-import { CATEGORIES, COMMUNES, PLANS, planById, fmtRel, Merchant, PlanId, planRequests } from "./data";
+import { CATEGORIES, COMMUNES, PLANS, topPlan, planById, fmtRel, Merchant, PlanId, planRequests } from "./data";
 import { Btn, Segmented, MerchantLogo, Empty, Modal, Field, Chip, cx } from "./ui";
 import { AdminMerchants } from "./admin";
 import { NeedAccount } from "./auth";
@@ -77,7 +77,7 @@ export function AdminMerchantsPage({ params }: { params?: any }) {
   const [refuse, setRefuse] = useState<Merchant | null>(null);
   const acceptPlan = (m: Merchant) => {
     const to = m.planRequest!;
-    mutate((d) => { const x = d.merchants.find((y) => y.id === m.id)!; const old = x.plan; x.plan = to; x.planRequest = null; x.planRequestAt = null; x.planRequestNote = null; if (to !== "premium") d.products.forEach((p) => { if (p.merchantId === m.id) p.sponsored = false; }); log(d, `Demande de forfait acceptée : ${m.name} passe de ${planById(old).name} à ${planById(to).name}`, "admin"); });
+    mutate((d) => { const x = d.merchants.find((y) => y.id === m.id)!; const old = x.plan; x.plan = to; x.planRequest = null; x.planRequestAt = null; x.planRequestNote = null; if (!topPlan(to)) d.products.forEach((p) => { if (p.merchantId === m.id) p.sponsored = false; }); log(d, `Demande de forfait acceptée : ${m.name} passe de ${planById(old).name} à ${planById(to).name}`, "admin"); });
     toast(`${m.name} passe au forfait ${planById(to).name}`);
   };
   const doRefuse = () => {
