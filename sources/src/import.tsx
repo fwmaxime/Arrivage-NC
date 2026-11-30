@@ -20,7 +20,7 @@ import { Btn, DemoTag, cx, Segmented, Modal, Field } from "./ui";
 import { useMe, readImage } from "./merchant";
 
 // ---------- Colonnes du modèle ----------
-type Key = "name" | "category" | "brand" | "price" | "qty" | "status" | "arrived" | "store" | "tryOn" | "description";
+type Key = "name" | "category" | "brand" | "price" | "qty" | "status" | "arrived" | "store" | "tryOn" | "description" | "sku";
 const COLS: { key: Key; head: string; req?: boolean; help: string; aliases: string[] }[] = [
   { key: "name", head: "Nom du produit", req: true, help: "Ex. PlayStation 5 Pro", aliases: ["nom", "produit", "designation", "libelle", "article", "nom du produit", "name", "intitule"] },
   { key: "category", head: "Catégorie", req: true, help: "Une catégorie de la liste", aliases: ["categorie", "rayon", "famille", "category", "type"] },
@@ -32,6 +32,7 @@ const COLS: { key: Key; head: string; req?: boolean; help: string; aliases: stri
   { key: "store", head: "Point de vente", help: "Facultatif si un seul magasin", aliases: ["point de vente", "magasin", "boutique", "store"] },
   { key: "tryOn", head: "Essayable en magasin", help: "Oui ou Non", aliases: ["essayable", "essayable en magasin", "essayage"] },
   { key: "description", head: "Description", help: "Facultatif", aliases: ["description", "details", "detail", "infos"] },
+  { key: "sku", head: "Code article", help: "Facultatif : code-barres ou référence de votre logiciel de stock", aliases: ["code article", "code", "reference", "ref", "ref article", "sku", "ean", "gencod", "code barre", "code-barres", "code barres", "upc"] },
 ];
 const SYN: Record<string, CategoryId> = { jeu: "gaming", jeux: "gaming", console: "gaming", "jeux video": "gaming", informatique: "hightech", ordinateur: "hightech", tv: "hightech", telephone: "telephonie", smartphone: "telephonie", vetement: "mode", vetements: "mode", textile: "mode", chaussure: "sneakers", chaussures: "sneakers", basket: "sneakers", baskets: "sneakers", maison: "maison", deco: "maison", mobilier: "maison", meuble: "maison", voiture: "auto", pneus: "auto", pieces: "auto", outillage: "bricolage", outil: "bricolage", epicerie: "alimentation", nourriture: "alimentation", boisson: "alimentation", cosmetique: "beaute", parfum: "beaute", peche: "nautisme", bateau: "nautisme", jouet: "loisirs", jouets: "loisirs", electro: "electromenager", "gros electromenager": "electromenager" };
 const n = (v: unknown) => norm(String(v ?? "")).replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
@@ -75,7 +76,7 @@ function parseText(text: string): unknown[][] {
   return lines.map((l) => { const out: string[] = []; let cur = "", q = false; for (let i = 0; i < l.length; i++) { const ch = l[i]; if (ch === '"') { if (q && l[i + 1] === '"') { cur += '"'; i++; } else q = !q; } else if (ch === d && !q) { out.push(cur); cur = ""; } else cur += ch; } out.push(cur); return out.map((x) => x.trim()); });
 }
 
-type Row = { line: number; name: string; category: CategoryId | null; catRaw: string; brand: string; price: number | null; priceRaw: string; qty: number | null; status: Status; arrived: Date | null; store: string; tryOn: boolean; description: string; images: string[]; include: boolean; dupId?: string; warn: string[] };
+type Row = { line: number; name: string; category: CategoryId | null; catRaw: string; brand: string; price: number | null; priceRaw: string; qty: number | null; status: Status; arrived: Date | null; store: string; tryOn: boolean; description: string; images: string[]; include: boolean; dupId?: string; warn: string[]; sku: string };
 const rowErrors = (r: Row) => [!r.name && "Nom manquant", !r.category && (r.catRaw ? `Catégorie inconnue « ${r.catRaw} »` : "Catégorie manquante"), r.price == null && (r.priceRaw ? `Prix illisible « ${r.priceRaw} »` : "Prix manquant")].filter(Boolean) as string[];
 
 function sampleRows(stores: string[]) {
@@ -153,10 +154,10 @@ export function ImportPage() {
       const row: Row = {
         line: i + 2, name, catRaw: String(g("category")).trim(), category: matchCat(String(g("category"))), brand: String(g("brand")).trim(),
         priceRaw: String(g("price")).trim(), price: parsePrice(g("price")), qty: Number.isFinite(qtyN as number) ? qtyN : null, status: matchStatus(String(g("status")), arrived), arrived,
-        store, tryOn: /^(oui|yes|x|1|vrai|true)$/i.test(String(g("tryOn")).trim()), description: String(g("description")).trim(), images: [], include: true, warn: [],
+        store, tryOn: /^(oui|yes|x|1|vrai|true)$/i.test(String(g("tryOn")).trim()), description: String(g("description")).trim(), images: [], include: true, warn: [], sku: String(g("sku")).trim().slice(0, 64),
       };
       if (storeRaw && n(storeRaw) !== n(store)) row.warn.push(`Point de vente « ${storeRaw} » inconnu : ${store} utilisé`);
-      const dup = mine.find((p) => n(p.name) === n(name)); if (dup) { row.dupId = dup.id; row.warn.push("Déjà en ligne : prix et stock seront mis à jour"); }
+      const dup = (row.sku && mine.find((p) => p.sku && p.sku === row.sku)) || mine.find((p) => n(p.name) === n(name)); if (dup) { row.dupId = dup.id; row.warn.push("Déjà en ligne : prix et stock seront mis à jour"); }
       row.include = rowErrors(row).length === 0;
       return row;
     });
@@ -191,12 +192,12 @@ export function ImportPage() {
         const arrivedAt = (r.arrived ? r.arrived : new Date()).toISOString();
         if (r.dupId) {
           const p = d.products.find((x) => x.id === r.dupId); if (!p) continue;
-          p.price = r.price!; if (r.images.length) p.images = r.images; if (r.qty != null) p.qty = r.qty; p.status = r.status; p.updatedAt = nowI; if (r.arrived) p.arrivedAt = arrivedAt; continue;
+          p.price = r.price!; if (r.images.length) p.images = r.images; if (r.qty != null && !p.syncedAt) p.qty = r.qty; if (r.sku) p.sku = r.sku; p.status = r.status; p.updatedAt = nowI; if (r.arrived) p.arrivedAt = arrivedAt; continue;
         }
         const p: Product = {
           id: "p" + newId(), views: 0, favBase: 0, contacts: 0, alertHits: 0, sponsored: false, featured: false, createdAt: nowI, publishedAt: nowI, scheduledAt: null,
           state: mode === "publish" ? "published" : "draft", name: r.name, category: r.category!, brand: r.brand || "Sans marque", description: r.description || "Aucune description fournie.",
-          price: r.price!, qty: r.qty, images: r.images, arrivedAt, status: r.status, store: r.store, tags: [], updatedAt: nowI, merchantId: me.id, tryOn: r.tryOn,
+          price: r.price!, qty: r.qty, images: r.images, arrivedAt, status: r.status, store: r.store, tags: [], updatedAt: nowI, merchantId: me.id, tryOn: r.tryOn, sku: r.sku || undefined,
         } as any;
         d.products.unshift(p);
         if (mode === "publish") toPublish.push(p.id);

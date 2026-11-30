@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { CATEGORIES, COMMUNES, STATUSES, liveStatus, isSoon, daysSince, catById, fmtXPF, fmtNum, fmtRel, fmtDate, fmtDateLong, norm, Product, Merchant, Status, buyLink } from "./data";
 import { useStore, alertMatches, Alert, productHay, newId } from "./store";
+import { LiveDot, LiveStockBox, isLive } from "./live";
 import { matchScore, correct, termScore, indexOf, words as qWords } from "./search";
 import { useNav } from "./nav";
 import { RatingBadge, ReviewsBlock } from "./reviews";
@@ -65,7 +66,7 @@ export function ProductCard({ p, compact }: { p: Product; compact?: boolean }) {
         {p.tryOn && <span className="tryon-tag"><Shirt size={11} /> Essayable</span>}
       </div>
       <div className="pcard-body">
-        <div className="pcard-cat">{c.label}</div>
+        <div className="pcard-cat">{c.label}{isLive(p) && <LiveDot />}</div>
         <h3 className="pcard-name">{p.name}</h3>
         <div className="pcard-merchant">{m?.name}{m?.verified && <BadgeCheck size={13} className="verified" />}</div>
         <div className="pcard-foot">
@@ -474,14 +475,15 @@ export function ProductPage({ params }: any) {
             </div>
           </div>
 
+          {isLive(p) && <LiveStockBox p={p} m={m} />}
           <dl className="facts">
-            <div><dt>Disponibilité déclarée</dt><dd>{isSoon(p) ? "Bientôt disponible" : p.status === "out" ? "Épuisé" : p.qty ? `${p.qty} ${isRestoProduct(p) ? "part" : "unité"}${p.qty > 1 ? "s" : ""} ${isRestoProduct(p) ? "prévues" : "en stock"}` : isRestoProduct(p) ? "Disponible" : "En stock"}</dd></div>
+            <div><dt>{isLive(p) ? "Disponibilité" : "Disponibilité déclarée"}</dt><dd>{isSoon(p) ? "Bientôt disponible" : p.status === "out" ? "Épuisé" : p.qty ? `${p.qty} ${isRestoProduct(p) ? "part" : "unité"}${p.qty > 1 ? "s" : ""} ${isRestoProduct(p) ? "prévues" : "en stock"}` : isRestoProduct(p) ? "Disponible" : "En stock"}</dd></div>
             {!p.deal && <div><dt>{isSoon(p) ? "Arrivage prévu" : "Dernier arrivage"}</dt><dd>{fmtDateLong(p.arrivedAt)}</dd></div>}
             <div><dt>Mise à jour</dt><dd>{fmtRel(p.updatedAt)}</dd></div>
-            <div><dt>Point de vente</dt><dd>{p.store || m.stores[0]}</dd></div>
+            <div><dt>Point de vente</dt><dd>{isLive(p) && p.stockByStore && Object.keys(p.stockByStore).length > 1 ? `${Object.keys(p.stockByStore).length} magasins` : p.store || m.stores[0]}</dd></div>
             {p.tryOn && <div className="facts-wide"><dt>Essayage</dt><dd><span className="tryon-ok"><Shirt size={14} /> Essayable en magasin</span></dd></div>}
           </dl>
-          {visible && <StoreCheck p={p} m={m} />}
+          {visible && !isLive(p) && <StoreCheck p={p} m={m} />}
 
           <p className="pinfo-desc">{p.description}</p>
           {p.tags.length > 0 && <div className="tags">{p.tags.map((t) => <span key={t} className="tag">#{t}</span>)}</div>}

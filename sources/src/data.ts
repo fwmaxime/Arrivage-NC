@@ -81,10 +81,11 @@ export function statusText(status: string, arrivedAt?: string) {
   }
 }
 
-export type PlanId = "free" | "starter" | "business" | "premium";
+export type PlanId = "free" | "starter" | "business" | "premium" | "enseigne";
 export const PLANS: {
   id: PlanId; name: string; price: number; quota: number | null; tagline: string; features: string[];
-  can: { stats: "none" | "basic" | "advanced" | "detailed"; schedule: boolean; sponsored: boolean; demand: boolean; multiStore: boolean; alerts: boolean; team: boolean; bulkImport: boolean };
+  custom?: boolean; // sur devis : pas dans la grille des forfaits, attribué par l'admin
+  can: { stats: "none" | "basic" | "advanced" | "detailed"; schedule: boolean; sponsored: boolean; demand: boolean; multiStore: boolean; alerts: boolean; team: boolean; bulkImport: boolean; live?: boolean };
 }[] = [
   { id: "free", name: "Gratuit", price: 0, quota: 2, tagline: "Pour être présent sur ARRIVAGE",
     features: ["Fiche commerçant", "2 publications par mois", "Présence dans les recherches", "Fonctionnalités essentielles"],
@@ -95,10 +96,19 @@ export const PLANS: {
   { id: "business", name: "Business", price: 7900, quota: null, tagline: "Pour les commerces qui publient chaque semaine",
     features: ["Publications illimitées", "Statistiques avancées", "Programmation des publications", "Alertes produits déclenchées", "Outils professionnels de gestion"],
     can: { stats: "advanced", schedule: true, sponsored: false, demand: false, multiStore: false, alerts: true, team: false, bulkImport: false } },
-  { id: "premium", name: "Premium", price: 14900, quota: null, tagline: "Pour les enseignes multi-points de vente",
+  { id: "premium", name: "Premium", price: 14900, quota: null, tagline: "Pour les commerces à plusieurs points de vente",
     features: ["Toutes les fonctionnalités Business", "Publications sponsorisées", "Mises en avant prioritaires identifiées", "Comptes employés (jusqu'à 10)", "Import du catalogue depuis Excel", "Analyse de la demande locale", "Plusieurs points de vente", "Statistiques détaillées", "Personnalisation avancée"],
     can: { stats: "detailed", schedule: true, sponsored: true, demand: true, multiStore: true, alerts: true, team: true, bulkImport: true } },
+  { id: "enseigne", name: "Enseigne", price: 79900, quota: null, custom: true, tagline: "Pour les grandes surfaces : le stock en temps réel",
+    features: ["Toutes les fonctionnalités Premium", "Stock en temps réel, branché sur votre logiciel de stock", "Stock affiché magasin par magasin", "Jusqu'à 3 magasins inclus (+ 19 900 F par magasin en plus)", "Comptes employés (jusqu'à 25)", "Place réservée dans « À la une »", "Rapport mensuel de la demande", "Interlocuteur dédié chez ARRIVAGE"],
+    can: { stats: "detailed", schedule: true, sponsored: true, demand: true, multiStore: true, alerts: true, team: true, bulkImport: true, live: true } },
 ];
+// Forfaits proposés en libre choix (l'Enseigne est sur devis)
+export const PUBLIC_PLANS = PLANS.filter((p) => !p.custom);
+// Premium et Enseigne : publications sponsorisées, équipe, etc.
+export const topPlan = (id?: string | null) => id === "premium" || id === "enseigne";
+// Prix mensuel de l'offre Enseigne selon le nombre de magasins
+export const enseignePrice = (stores: number) => 79900 + Math.max(0, stores - 3) * 19900;
 export const planById = (id: string) => PLANS.find((p) => p.id === id) || PLANS[0];
 
 export interface Merchant {
@@ -116,6 +126,9 @@ export interface Product {
   scheduledAt?: string | null; sponsored: boolean; featured: boolean; images: string[]; store?: string;
   views: number; favBase: number; contacts: number; alertHits: number;
   tryOn?: boolean; // essayable en magasin
+  sku?: string; // code article ou code-barres (lien avec le logiciel de stock de l'enseigne)
+  stockByStore?: Record<string, number> | null; // stock par magasin, envoyé par le logiciel de l'enseigne
+  syncedAt?: string | null; // dernière mise à jour automatique du stock (stock en direct)
   buyUrl?: string; // lien d'achat : page de paiement du commerçant (le client paie directement le commerce)
   deal?: Deal | null; // promotion flash ou offre limitée (restaurants : plat du jour, suggestion du week-end…)
 }

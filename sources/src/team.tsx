@@ -6,7 +6,7 @@ import { sb } from "./backend";
 import { useNav } from "./nav";
 import { Btn, Modal, Confirm, Field, cx, MerchantLogo, Chip, IconBtn } from "./ui";
 import { useMe } from "./merchant";
-import { ROLES, PERM_LABELS, roleById, can, Staff, Role, MAX_STAFF, newInviteCode } from "./staff";
+import { ROLES, PERM_LABELS, roleById, can, Staff, Role, maxStaff, newInviteCode } from "./staff";
 import { shareUrl } from "./url";
 
 // Lien et message d'invitation : l'employé l'ouvre, se connecte (ou crée son compte) et rejoint l'équipe.
@@ -109,6 +109,7 @@ export function TeamPage() {
   const [invite, setInvite] = useState(false);
   const [removing, setRemoving] = useState<Staff | null>(null);
   const team = s.staff.filter((x) => x.merchantId === me.id);
+  const MAX_STAFF = maxStaff(me.plan);
   const full = team.length >= MAX_STAFF;
   const [sharing, setSharing] = useState<Staff | null>(null);
 
@@ -126,7 +127,7 @@ export function TeamPage() {
       {steps}
       <div className="panel team-upsell">
         <Crown size={22} />
-        <div><h3>Comptes employés, inclus dans le forfait Premium</h3><p className="muted">Jusqu'à {MAX_STAFF} membres, chacun avec son propre accès. Vous êtes actuellement en {plan.name}.</p></div>
+        <div><h3>Comptes employés, inclus dans les forfaits Premium et Enseigne</h3><p className="muted">Jusqu'à {MAX_STAFF} membres, chacun avec son propre accès. Vous êtes actuellement en {plan.name}.</p></div>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <Btn variant="accent" onClick={() => go("plans")}>Découvrir Premium</Btn>
         </div>

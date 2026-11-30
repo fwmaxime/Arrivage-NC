@@ -4,10 +4,11 @@ import {
   FileSpreadsheet,
   Eye, Heart, MousePointerClick, Users, BellRing, Package, Plus, Pencil, Copy, Trash2, Zap, Ban, Lock, Crown, Check, ImagePlus,
   Calendar, Save, Send, Clock, TrendingUp, Info, Search, RotateCcw, Megaphone, Store, Timer, MapPin, Wand2, Target, ShoppingBag, Shirt, Flame, UtensilsCrossed,
+  Building2,
 } from "lucide-react";
 import { DEAL_KINDS, OCCASIONS, DealKind, dealKind, dealState, dealWhen, dealBadge, dealTitle, isResto, presets, toLocalInput, RESTO_CAT } from "./deals";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, BarChart, Bar, Cell, PieChart, Pie } from "recharts";
-import { CATEGORIES, COMMUNES, STATUSES, PLANS, DemandItem, catById, planById, fmtXPF, fmtNum, fmtRel, fmtDate, norm, Product, Merchant, Status, PlanId, safeUrl, isSoon, isUpcoming, arrivesIn, ncDay, ncMorning } from "./data";
+import { CATEGORIES, COMMUNES, STATUSES, PLANS, PUBLIC_PLANS, topPlan, enseignePrice, DemandItem, catById, planById, fmtXPF, fmtNum, fmtRel, fmtDate, norm, Product, Merchant, Status, PlanId, safeUrl, isSoon, isUpcoming, arrivesIn, ncDay, ncMorning } from "./data";
 import { useStore, alertMatches, newId, tokens, productHay, myMerchants, myStaffRow } from "./store";
 import { useNav } from "./nav";
 import { WantedDashCard } from "./wanted";
@@ -155,7 +156,7 @@ export function MerchantDashboard() {
         <div className="panel">
           <div className="panel-head"><h3>Forfait actuel</h3><button className="link" onClick={() => go("plans")}>Changer</button></div>
           <div className="plan-now">
-            <span className={cx("plan-badge", `plan-${plan.id}`)}>{plan.id === "premium" && <Crown size={14} />}{plan.name}</span>
+            <span className={cx("plan-badge", `plan-${plan.id}`)}>{plan.id === "premium" && <Crown size={14} />}{plan.id === "enseigne" && <Building2 size={14} />}{plan.name}</span>
             <strong>{plan.price ? fmtXPF(plan.price) + " / mois" : "Gratuit"}</strong>
           </div>
           <div className="quota">
@@ -355,13 +356,14 @@ export function PublishPage({ params }: any) {
     return { on: true, kind: p.deal.kind, occasion: p.deal.occasion || "", was: p.deal.was ? String(p.deal.was) : "", discount: p.deal.discount || "", start: renew ? dealBlank.start : toLocalInput(new Date(p.deal.startAt)), end: renew ? dealBlank.end : toLocalInput(new Date(p.deal.endAt)) };
   };
   const pre = params?.prefill || {};
-  const blank = { name: String(pre.name || "").slice(0, 120), category: (CATEGORIES.some((c) => c.id === pre.category) ? pre.category : resto && params?.deal ? RESTO_CAT : me.categories[0]) as string, brand: String(pre.brand || ""), description: "", price: "", qty: "", images: [] as string[], arrived: todayStr(), status: "today" as Status, store: me.stores[0], tags: "", schedule: "", tryOn: false, buyUrl: "", deal: dealBlank };
+  const blank = { name: String(pre.name || "").slice(0, 120), category: (CATEGORIES.some((c) => c.id === pre.category) ? pre.category : resto && params?.deal ? RESTO_CAT : me.categories[0]) as string, brand: String(pre.brand || ""), description: "", price: "", qty: "", images: [] as string[], arrived: todayStr(), status: "today" as Status, store: me.stores[0], tags: "", schedule: "", tryOn: false, buyUrl: "", sku: "", deal: dealBlank };
   const [f, setF] = useState(() => editing ? {
     name: editing.name, category: editing.category, brand: editing.brand === "Sans marque" ? "" : editing.brand, description: editing.description, price: editing.price && !(params?.deal && !editing.deal) ? String(editing.price) : "", qty: editing.qty != null ? String(editing.qty) : "",
-    images: editing.images, arrived: ncDay(editing.arrivedAt), status: editing.status, store: editing.store || me.stores[0], tags: editing.tags.join(", "), schedule: editing.scheduledAt ? editing.scheduledAt.slice(0, 16) : "", tryOn: !!editing.tryOn, buyUrl: editing.buyUrl || "",
+    images: editing.images, arrived: ncDay(editing.arrivedAt), status: editing.status, store: editing.store || me.stores[0], tags: editing.tags.join(", "), schedule: editing.scheduledAt ? editing.scheduledAt.slice(0, 16) : "", tryOn: !!editing.tryOn, buyUrl: editing.buyUrl || "", sku: editing.sku || "",
     deal: dealFrom(editing),
   } : blank);
   const isRestoCat = f.category === RESTO_CAT;
+  const liveSynced = !!editing?.syncedAt && !!editing?.sku && f.sku.trim() === editing.sku;
   const dealOn = f.deal.on || isRestoCat;
   const setD = (k: string, v: any) => setF((x) => ({ ...x, deal: { ...x.deal, [k]: v } }));
   const [err, setErr] = useState<any>({});
@@ -382,7 +384,7 @@ export function PublishPage({ params }: any) {
       ...(editing || { id: "p" + newId(), views: 0, favBase: 0, contacts: 0, alertHits: 0, sponsored: false, featured: false, createdAt: nowI, publishedAt: nowI, state: "draft", scheduledAt: null } as any),
       name: f.name.trim(), category: f.category as any, brand: f.brand.trim() || "Sans marque", description: f.description.trim() || "Aucune description fournie.",
       price: Math.round(Number(f.price)), qty: f.qty === "" ? null : Math.round(Number(f.qty)), images: f.images, arrivedAt: arrived, status: f.status, store: f.store,
-      tags: f.tags.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean), updatedAt: nowI, merchantId: me.id, tryOn: !!f.tryOn, buyUrl: safeUrl(f.buyUrl),
+      tags: f.tags.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean), updatedAt: nowI, merchantId: me.id, tryOn: !!f.tryOn, buyUrl: safeUrl(f.buyUrl), sku: f.sku.trim().slice(0, 64) || undefined,
       deal: dealOn ? {
         kind: (isRestoCat ? f.deal.kind : dealKind(f.deal.kind).shop ? f.deal.kind : "promo") as DealKind, occasion: f.deal.occasion.trim() || undefined,
         was: f.deal.was ? Math.round(Number(f.deal.was)) : null, discount: f.deal.discount.trim() || undefined,
@@ -469,8 +471,9 @@ export function PublishPage({ params }: any) {
             <Field label="Catégorie *" error={err.category} htmlFor="pf-cat"><select id="pf-cat" value={f.category} onChange={(e) => set("category", e.target.value)}>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></Field>
             {!isRestoCat && <Field label="Marque" htmlFor="pf-brand"><input id="pf-brand" value={f.brand} onChange={(e) => set("brand", e.target.value)} placeholder="Ex. Sony" /></Field>}
             <Field label={dealOn && !isRestoCat ? "Prix promo (F CFP)" : "Prix (F CFP) *"} hint={dealOn ? "Facultatif si vous indiquez une remise" : undefined} error={err.price} htmlFor="pf-price"><input id="pf-price" inputMode="numeric" value={f.price} onChange={(e) => set("price", e.target.value.replace(/[^\d]/g, ""))} placeholder="Ex. 109990" /></Field>
-            <Field label={isRestoCat ? "Nombre de parts" : "Quantité disponible"} hint="Facultatif" error={err.qty} htmlFor="pf-qty"><input id="pf-qty" inputMode="numeric" value={f.qty} onChange={(e) => set("qty", e.target.value.replace(/[^\d]/g, ""))} placeholder="Ex. 8" /></Field>
+            <Field label={isRestoCat ? "Nombre de parts" : "Quantité disponible"} hint={liveSynced ? "Mise à jour par votre logiciel de stock" : "Facultatif"} error={err.qty} htmlFor="pf-qty"><input id="pf-qty" inputMode="numeric" disabled={liveSynced} value={f.qty} onChange={(e) => set("qty", e.target.value.replace(/[^\d]/g, ""))} placeholder="Ex. 8" /></Field>
             {!dealOn && <Field label={f.status === "soon" || (f.arrived > todayStr() && f.status !== "out") ? "Date d'arrivage prévue" : "Date d'arrivage"} hint={f.arrived > todayStr() && f.status !== "out" ? `Les clients verront « ${arrivesIn(ncMorning(f.arrived))} » jusqu'au jour J` : f.status === "soon" ? "Choisissez le jour prévu : les clients verront « Arrive dans … jours »" : undefined} error={err.arrived} htmlFor="pf-date"><input id="pf-date" type="date" value={f.arrived} onChange={(e) => set("arrived", e.target.value)} /></Field>}
+            {(plan.can.live || plan.can.bulkImport) && !isRestoCat && <Field label="Code article ou code-barres" hint={plan.can.live ? "Le même que dans votre logiciel de stock : le stock se mettra à jour tout seul" : "Facultatif, pour vos imports Excel"} htmlFor="pf-sku"><input id="pf-sku" value={f.sku} onChange={(e) => set("sku", e.target.value)} placeholder="Ex. 3700123456789" autoComplete="off" /></Field>}
             <Field label="Point de vente" htmlFor="pf-store"><select id="pf-store" value={f.store} onChange={(e) => set("store", e.target.value)}>{me.stores.map((x) => <option key={x}>{x}</option>)}</select></Field>
           </div>
           {!isRestoCat && (
@@ -747,7 +750,7 @@ export function PlansPage({ merchantId, admin }: { merchantId?: string; admin?: 
       {!admin && m.planRequest && m.planRequest !== m.plan && <div className="banner-info"><Info size={16} /> Demande de passage au forfait {planById(m.planRequest).name} envoyée{m.planRequestAt ? " " + fmtRel(m.planRequestAt) : ""}. L'équipe ARRIVAGE vous contacte pour l'activer.</div>}
       {!admin && !m.planRequest && m.planRequestNote && <div className="banner-warn"><Info size={16} /> Votre dernière demande de forfait n'a pas été retenue : {m.planRequestNote}. Écrivez à contact@arrivagenc.com pour en parler.</div>}
       <div className="plans">
-        {PLANS.map((p) => {
+        {PUBLIC_PLANS.map((p) => {
           const current = m.plan === p.id;
           return (
             <div key={p.id} className={cx("plan", `plan-card-${p.id}`, current && "is-current")}>
@@ -761,26 +764,52 @@ export function PlansPage({ merchantId, admin }: { merchantId?: string; admin?: 
           );
         })}
       </div>
+      <EnseigneOffer m={m} onPick={() => setPick("enseigne")} />
       <div className="panel compare">
         <h3>Comparer les forfaits</h3>
         <div className="table-scroll">
           <table className="cmp">
-            <thead><tr><th></th>{PLANS.map((p) => <th key={p.id} className={cx(m.plan === p.id && "is-current")}>{p.name}<span>{p.price ? fmtXPF(p.price) : "0 F"}</span></th>)}</tr></thead>
-            <tbody>{rows.map(([l, fn]) => <tr key={l}><td>{l}</td>{PLANS.map((p) => { const v = fn(p); return <td key={p.id} className={cx(m.plan === p.id && "is-current")}>{v === true ? <Check size={16} className="ok" /> : v === false ? <span className="no">—</span> : v}</td>; })}</tr>)}</tbody>
+            <thead><tr><th></th>{PUBLIC_PLANS.map((p) => <th key={p.id} className={cx(m.plan === p.id && "is-current")}>{p.name}<span>{p.price ? fmtXPF(p.price) : "0 F"}</span></th>)}</tr></thead>
+            <tbody>{rows.map(([l, fn]) => <tr key={l}><td>{l}</td>{PUBLIC_PLANS.map((p) => { const v = fn(p); return <td key={p.id} className={cx(m.plan === p.id && "is-current")}>{v === true ? <Check size={16} className="ok" /> : v === false ? <span className="no">—</span> : v}</td>; })}</tr>)}</tbody>
           </table>
         </div>
       </div>
       <Modal open={!!pick} onClose={() => setPick(null)} title={`Passer au forfait ${pick ? planById(pick).name : ""}`}>
         {pick && <>
           <p className="muted" style={{ marginTop: 0 }}>{m.name} passera de {planById(m.plan).name} à {planById(pick).name} ({planById(pick).price ? fmtXPF(planById(pick).price) + " / mois" : "gratuit"}).</p>
-          {admin || !planById(pick).price ? null : <div className="banner-info"><Info size={16} /> Aucun paiement en ligne : votre demande est transmise à l'équipe ARRIVAGE, qui vous contacte pour l'activation et la facturation.</div>}
+          {pick === "enseigne" && !admin && <div className="banner-info"><Info size={16} /> Offre sur devis : l'équipe ARRIVAGE vous contacte pour un rendez-vous, le nombre de magasins et le branchement de votre logiciel de stock.</div>}
+          {admin || !planById(pick).price || pick === "enseigne" ? null : <div className="banner-info"><Info size={16} /> Aucun paiement en ligne : votre demande est transmise à l'équipe ARRIVAGE, qui vous contacte pour l'activation et la facturation.</div>}
           <div className="row-end"><Btn variant="ghost" onClick={() => setPick(null)}>Annuler</Btn><Btn onClick={() => {
             const direct = admin || s.me?.role === "admin";
-            mutate((d) => { const x = d.merchants.find((y) => y.id === m.id)!; const old = x.plan; if (direct) { x.plan = pick; x.planRequest = null; x.planRequestAt = null; if (pick !== "premium") d.products.forEach((p) => { if (p.merchantId === m.id) p.sponsored = false; }); } else { x.planRequest = pick; x.planRequestAt = new Date().toISOString(); x.planRequestNote = null; } log(d, direct ? `${m.name} : forfait ${planById(old).name} → ${planById(pick).name}` : `${m.name} demande le forfait ${planById(pick).name}`, direct ? "admin" : "commerçant"); });
+            mutate((d) => { const x = d.merchants.find((y) => y.id === m.id)!; const old = x.plan; if (direct) { x.plan = pick; x.planRequest = null; x.planRequestAt = null; if (!topPlan(pick)) d.products.forEach((p) => { if (p.merchantId === m.id) p.sponsored = false; }); } else { x.planRequest = pick; x.planRequestAt = new Date().toISOString(); x.planRequestNote = null; } log(d, direct ? `${m.name} : forfait ${planById(old).name} → ${planById(pick).name}` : `${m.name} demande le forfait ${planById(pick).name}`, direct ? "admin" : "commerçant"); });
             toast(direct ? `Forfait ${planById(pick).name} activé` : `Demande envoyée : l'équipe ARRIVAGE vous recontacte`); setPick(null);
           }}>{admin || s.me?.role === "admin" ? "Confirmer le changement" : "Envoyer la demande"}</Btn></div>
         </>}
       </Modal>
+    </div>
+  );
+}
+
+// ---------- Offre Enseigne (grandes surfaces, sur devis) ----------
+function EnseigneOffer({ m, onPick }: { m: Merchant; onPick: () => void }) {
+  const p = planById("enseigne");
+  const current = m.plan === "enseigne";
+  const stores = Math.max(1, m.stores.length);
+  return (
+    <div className={cx("panel enseigne-offer", current && "is-current")}>
+      <div className="eo-head">
+        <span className="eo-kicker"><Building2 size={15} /> Grandes surfaces</span>
+        <h3>Forfait {p.name}</h3>
+        <p className="muted">{p.tagline}. Vos prix et vos stocks se mettent à jour tout seuls sur ARRIVAGE, magasin par magasin, dès qu'ils changent dans votre logiciel.</p>
+      </div>
+      <div className="eo-body">
+        <ul className="checks">{p.features.map((f) => <li key={f}><Check size={15} />{f}</li>)}</ul>
+        <div className="eo-side">
+          <div className="plan-price"><strong>{p.price.toLocaleString("fr-FR")}</strong><span> F CFP / mois</span></div>
+          <p className="micro">Jusqu'à 3 magasins, puis 19 900 F par magasin. Engagement 12 mois, essai gratuit possible.{stores > 3 ? ` Pour vos ${stores} magasins : ${enseignePrice(stores).toLocaleString("fr-FR")} F / mois.` : ""}</p>
+          <Btn className="w-full" variant={current ? "outline" : "accent"} disabled={current || m.planRequest === "enseigne"} onClick={onPick}>{current ? "Forfait actuel" : m.planRequest === "enseigne" ? "Demande envoyée" : "Demander un rendez-vous"}</Btn>
+        </div>
+      </div>
     </div>
   );
 }

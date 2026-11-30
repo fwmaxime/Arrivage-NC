@@ -48,6 +48,13 @@ git mv -f demo-x7q4/index.html index.html && git commit -m "Remise en ligne du p
 - **« Arrive dans N jours »** (29/11/2026, `isUpcoming` / `arrivesIn` dans `sources/src/data.ts`) : un arrivage publié avec une date à venir (quel que soit le statut choisi) affiche « Arrive demain » ou « Arrive dans N jours » sur les cartes, la fiche produit, « À la une », « Bientôt en magasin » et dans Pro > Publications ; il compte comme « Bientôt disponible » (filtres, hors « En stock ») jusqu'au jour J, puis reprend son statut. Jours comptés à l'heure de Nouméa. Aucun changement Supabase.
 - **Comment ça marche** (`sources/src/how.tsx`) : bandeau refermable sur l'accueil (3 étapes, créer un compte, je suis commerçant) et page `#/comment-ca-marche` avec onglets client / commerçant et questions fréquentes. Lien aussi en pied de page.
 
+## Forfait Enseigne et stock en direct (30/11/2026, site de test)
+
+- Forfait **Enseigne** (`enseigne` dans `PLANS`, `sources/src/data.ts`) : 79 900 F / mois jusqu'à 3 magasins, puis 19 900 F par magasin. Sur devis : il n'est pas dans la grille, mais affiché sous les forfaits (« Demander un rendez-vous ») et attribué par l'admin (sélecteur de forfait habituel). Mêmes droits que Premium, plus 25 employés et le stock en direct.
+- **Stock en direct** (`sources/src/live.tsx`, page Pro `#/pro/stock-en-direct`) : le propriétaire crée une clé secrète ; le logiciel de stock de l'enseigne appelle `POST <Supabase>/rest/v1/rpc/stock_push` avec `{"api_key": "...", "items": [{"code", "store", "qty", "price"}]}`. Seuls les produits publiés avec ce **code article** (`Product.sku`, champ du formulaire et colonne « Code article » de l'import) sont mis à jour, magasin par magasin (`Product.stockByStore`). Les visiteurs voient le changement sans recharger (Realtime). Bouton « Essayer maintenant » pour simuler un envoi (aussi en mode démonstration, avec la grande surface fictive « Hyper Lagon »).
+- Fiche produit : encadré « Stock en direct » (En stock / Plus que N / Épuisé par magasin) ; pastille « En direct » sur les cartes ; « Toujours dispo ? » masqué pour ces produits.
+- Serveur : lancer une fois `supabase/enseigne.sql` (à relancer après `schema.sql` ou `staff.sql`).
+
 ## Application installable (écran d'accueil du téléphone)
 
 En attendant l'appli officielle, le site s'installe comme une appli (PWA) :
