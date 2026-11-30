@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { ChevronLeft, ShoppingBag, CreditCard, Undo2, Receipt, Package, Wallet, Eye, Phone, Mail, MapPin, User, CalendarDays, ShieldCheck, Ban, Check, Download, Trash2, ArrowUpRight, ArrowDownLeft, Flag, Activity as ActivityIco, Search, Store, Copy, Star } from "lucide-react";
-import { fmtXPF, fmtNum, fmtRel, planById, PLANS, norm, statusLabel } from "./data";
+import { fmtXPF, fmtNum, fmtRel, planById, PLANS, plansFor, norm, statusLabel } from "./data";
 import { useStore } from "./store";
 import { useNav } from "./nav";
 import { Btn, Stat, Segmented, MerchantLogo, Empty, Modal, cx, DemoTag, ProductVisual } from "./ui";
@@ -238,7 +238,7 @@ export function AdminMerchantDetail({ id }: { id: string }) {
             <div className="md-line"><MapPin size={14} />{m.address}, {m.commune}</div>
             {m.siret && <div className="md-line"><Receipt size={14} />RIDET {m.siret}</div>}
             <span className="lbl">Abonnement</span>
-            <select id="md-plan" className="select select-sm" value={m.plan} onChange={(e) => upd((x) => (x.plan = e.target.value), `${m.name} : forfait ${planById(e.target.value).name} (admin)`)} aria-label="Forfait">{PLANS.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.price ? fmtXPF(p.price) + " / mois" : "gratuit"}</option>)}</select>
+            <select id="md-plan" className="select select-sm" value={m.plan} onChange={(e) => upd((x) => (x.plan = e.target.value), `${m.name} : forfait ${planById(e.target.value).name} (admin)`)} aria-label="Forfait">{plansFor(m.plan).map((p) => <option key={p.id} value={p.id}>{p.name} · {p.price ? fmtXPF(p.price) + " / mois" : "gratuit"}</option>)}</select>
             <span className="lbl">Vérification</span>
             <button className={cx("tgl", m.verified && "is-on")} onClick={() => upd((x) => (x.verified = !x.verified), `${m.name} ${m.verified ? "n'est plus vérifié" : "vérifié"}`)}>{m.verified ? <><ShieldCheck size={14} /> Vérifié</> : "Non vérifié"}</button>
             <span className="lbl">Audience</span>

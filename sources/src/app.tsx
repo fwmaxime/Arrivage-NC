@@ -5,7 +5,7 @@ import { toHash, fromHash } from "./url";
 import { useBlockGate, BlockedPage } from "./blocked";
 import { HowPage } from "./how";
 import { createRoot } from "react-dom/client";
-import { Radio, PartyPopper, Home as HomeI, Compass, BellRing, Heart, Store, Bell, User, MapPin, LayoutDashboard, Package, Plus, Target, Crown, Settings, Calculator, Users, Flag, Layers, ShieldCheck, RotateCcw, Search, X, ChevronDown, Ban, Palette, ShoppingBag, Map as MapIco, Star, FileSpreadsheet, Users as UsersIco, PackageSearch, LayoutGrid, PackageCheck as StoreCheckIco } from "lucide-react";
+import { Radio, PartyPopper, Lightbulb, Home as HomeI, Compass, BellRing, Heart, Store, Bell, User, MapPin, LayoutDashboard, Package, Plus, Target, Crown, Settings, Calculator, Users, Flag, Layers, ShieldCheck, RotateCcw, Search, X, ChevronDown, Ban, Palette, ShoppingBag, Map as MapIco, Star, FileSpreadsheet, Users as UsersIco, PackageSearch, LayoutGrid, PackageCheck as StoreCheckIco } from "lucide-react";
 import { TeamPage, ActAsBanner, NoAccess, JoinTeamPage } from "./team";
 import { ImportPage } from "./import";
 import { LiveStockPage } from "./live";
@@ -34,6 +34,7 @@ import { ThemeProvider, ThemeSettings, useApplyTheme } from "./theme";
 import { InstallBanner, InstallLink } from "./install";
 import { useStandby, StandbyPage, StandbySplash, StandbyAdminBar } from "./standby";
 import { useFete, useApplyFete, FetePreviewBar, AdminFetesPage } from "./fetes";
+import { AdminIdeasPage } from "./idees";
 
 const UI_KEY = "arrivage-ui-v2";
 // Nettoie les données du prototype (anciennes clés)
@@ -190,7 +191,7 @@ function MerchantShellIn({ route, go }: any) {
   const page = blocked ? <NoAccess member={acting!} /> : (() => {
     switch (route.name) {
       case "import": return <ImportPage />;
-      case "live": return <LiveStockPage />;
+      case "live": return plan.can.live ? <LiveStockPage /> : <MerchantDashboard />;
       case "team": return <TeamPage />;
       case "posts": return <PostsPage params={route.params} />;
       case "publish": return <PublishPage params={route.params} key={route.params?.id || "new"} />;
@@ -241,7 +242,7 @@ const ME_PAGES = ["me", "alerts", "favorites", "profile", "orders"];
 const BN_MAIN = ["dashboard", "posts", "publish", "demand"];
 const ADMIN_MAIN = ["overview", "merchants", "reports", "reviews"];
 const MERCHANT_GROUPS: [string, string[]][] = [["Ma boutique", ["shop", "live", "import", "reviews"]], ["Clients", ["wanted", "moderation", "reservations"]], ["Compte", ["plans", "team"]]];
-const ADMIN_GROUPS: [string, string[]][] = [["Plateforme", ["users", "posts", "categories", "wanted", "checks"]], ["Outils", ["finance", "fetes"]]];
+const ADMIN_GROUPS: [string, string[]][] = [["Plateforme", ["users", "posts", "categories", "wanted", "checks"]], ["Outils", ["finance", "ideas", "fetes"]]];
 function groupItems(items: any[], groups: [string, string[]][]) {
   return groups.map(([title, names]) => ({ title, items: names.map((n) => items.find((x) => x.n === n)).filter(Boolean) })).filter((g) => g.items.length);
 }
@@ -263,6 +264,7 @@ function AdminShell({ route, go }: any) {
     { n: "categories", l: "Catégories", i: Layers }, { n: "reports", l: "Signalements", s: "Signalés", i: Flag, badge: open },
     { n: "wanted", l: "Produits recherchés", i: PackageSearch },
     { n: "checks", l: "Retours magasin", i: StoreCheckIco },
+    { n: "ideas", l: "Idées", i: Lightbulb },
     { n: "fetes", l: "Thèmes de fêtes", s: "Fêtes", i: PartyPopper },
     { n: "reviews", l: "Avis clients", s: "Avis", i: Star, badge: s.reviews.filter((r) => r.status === "pending").length },
   ];
@@ -277,6 +279,7 @@ function AdminShell({ route, go }: any) {
       case "wanted": return <AdminWantedPage />;
       case "checks": return <AdminChecksPage />;
       case "fetes": return <AdminFetesPage />;
+      case "ideas": return <AdminIdeasPage />;
       case "merchant": return <AdminMerchantDetail id={route.params?.id} />;
       case "reviews": return <AdminReviews params={route.params} />;
       case "theme": return <ThemeSettings />;

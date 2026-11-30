@@ -81,6 +81,9 @@ export function statusText(status: string, arrivedAt?: string) {
   }
 }
 
+// Forfait Enseigne mis de côté le 30/11/2026 (voir Admin > Idées) : passer à true pour le réactiver
+export const ENSEIGNE_ON = false;
+
 export type PlanId = "free" | "starter" | "business" | "premium" | "enseigne";
 export const PLANS: {
   id: PlanId; name: string; price: number; quota: number | null; tagline: string; features: string[];
@@ -101,7 +104,7 @@ export const PLANS: {
     can: { stats: "detailed", schedule: true, sponsored: true, demand: true, multiStore: true, alerts: true, team: true, bulkImport: true } },
   { id: "enseigne", name: "Enseigne", price: 79900, quota: null, custom: true, tagline: "Pour les grandes surfaces : le stock en temps réel",
     features: ["Toutes les fonctionnalités Premium", "Stock en temps réel, branché sur votre logiciel de stock", "Stock affiché magasin par magasin", "Jusqu'à 3 magasins inclus (+ 19 900 F par magasin en plus)", "Comptes employés (jusqu'à 25)", "Place réservée dans « À la une »", "Rapport mensuel de la demande", "Interlocuteur dédié chez ARRIVAGE"],
-    can: { stats: "detailed", schedule: true, sponsored: true, demand: true, multiStore: true, alerts: true, team: true, bulkImport: true, live: true } },
+    can: { stats: "detailed", schedule: true, sponsored: true, demand: true, multiStore: true, alerts: true, team: true, bulkImport: true, live: ENSEIGNE_ON } },
 ];
 // Forfaits proposés en libre choix (l'Enseigne est sur devis)
 export const PUBLIC_PLANS = PLANS.filter((p) => !p.custom);
@@ -109,6 +112,8 @@ export const PUBLIC_PLANS = PLANS.filter((p) => !p.custom);
 export const topPlan = (id?: string | null) => id === "premium" || id === "enseigne";
 // Prix mensuel de l'offre Enseigne selon le nombre de magasins
 export const enseignePrice = (stores: number) => 79900 + Math.max(0, stores - 3) * 19900;
+// Forfaits proposés dans les listes de l'admin (Enseigne seulement si activé, ou si le commerce l'a déjà)
+export const plansFor = (current?: string | null) => PLANS.filter((p) => !p.custom || ENSEIGNE_ON || p.id === current);
 export const planById = (id: string) => PLANS.find((p) => p.id === id) || PLANS[0];
 
 export interface Merchant {

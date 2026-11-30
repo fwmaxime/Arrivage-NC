@@ -2047,3 +2047,14 @@ html[data-fete="rentree"] body { background-position: 0 6px; }
 @media (max-width: 600px) { .live-stats { grid-template-columns: 1fr; } .live-test-form { grid-template-columns: 1fr; } .live-dl div { grid-template-columns: 1fr; gap: 2px; } }
 .live-steps { margin-bottom: 16px; }
 .live-page .live-steps .panel { margin-bottom: 0; }
+
+/* Admin > Idées */
+.idea-list { display: flex; flex-direction: column; gap: 12px; }
+.idea-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.idea-card.is-done { opacity: .7; }
+.idea-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.idea-head h3 { margin: 0; font-size: 17px; line-height: 1.3; }
+.idea-body { white-space: pre-wrap; font-size: 14.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.idea-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.idea-foot label { display: inline-flex; align-items: center; gap: 6px; }
+.idea-head > .row { flex-wrap: nowrap; flex-shrink: 0; }

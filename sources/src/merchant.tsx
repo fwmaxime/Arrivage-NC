@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { DEAL_KINDS, OCCASIONS, DealKind, dealKind, dealState, dealWhen, dealBadge, dealTitle, isResto, presets, toLocalInput, RESTO_CAT } from "./deals";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, BarChart, Bar, Cell, PieChart, Pie } from "recharts";
-import { CATEGORIES, COMMUNES, STATUSES, PLANS, PUBLIC_PLANS, topPlan, enseignePrice, DemandItem, catById, planById, fmtXPF, fmtNum, fmtRel, fmtDate, norm, Product, Merchant, Status, PlanId, safeUrl, isSoon, isUpcoming, arrivesIn, ncDay, ncMorning } from "./data";
+import { CATEGORIES, COMMUNES, STATUSES, PLANS, PUBLIC_PLANS, ENSEIGNE_ON, topPlan, enseignePrice, DemandItem, catById, planById, fmtXPF, fmtNum, fmtRel, fmtDate, norm, Product, Merchant, Status, PlanId, safeUrl, isSoon, isUpcoming, arrivesIn, ncDay, ncMorning } from "./data";
 import { useStore, alertMatches, newId, tokens, productHay, myMerchants, myStaffRow } from "./store";
 import { useNav } from "./nav";
 import { WantedDashCard } from "./wanted";
@@ -764,7 +764,7 @@ export function PlansPage({ merchantId, admin }: { merchantId?: string; admin?: 
           );
         })}
       </div>
-      <EnseigneOffer m={m} onPick={() => setPick("enseigne")} />
+      {ENSEIGNE_ON && <EnseigneOffer m={m} onPick={() => setPick("enseigne")} />}
       <div className="panel compare">
         <h3>Comparer les forfaits</h3>
         <div className="table-scroll">

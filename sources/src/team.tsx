@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Users, UserPlus, Check, X, Mail, Eye, Crown, Send, Clock, Trash2, Store, ShieldCheck, Info, ArrowLeftRight } from "lucide-react";
-import { planById, fmtRel } from "./data";
+import { planById, fmtRel, ENSEIGNE_ON } from "./data";
 import { useStore, newId } from "./store";
 import { sb } from "./backend";
 import { useNav } from "./nav";
@@ -127,7 +127,7 @@ export function TeamPage() {
       {steps}
       <div className="panel team-upsell">
         <Crown size={22} />
-        <div><h3>Comptes employés, inclus dans les forfaits Premium et Enseigne</h3><p className="muted">Jusqu'à {MAX_STAFF} membres, chacun avec son propre accès. Vous êtes actuellement en {plan.name}.</p></div>
+        <div><h3>Comptes employés, {ENSEIGNE_ON ? "inclus dans les forfaits Premium et Enseigne" : "inclus dans le forfait Premium"}</h3><p className="muted">Jusqu'à {MAX_STAFF} membres, chacun avec son propre accès. Vous êtes actuellement en {plan.name}.</p></div>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <Btn variant="accent" onClick={() => go("plans")}>Découvrir Premium</Btn>
         </div>
