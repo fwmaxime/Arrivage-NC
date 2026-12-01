@@ -9,6 +9,12 @@ import { useStore } from "./store";
 import { ProductCard, useCatalog } from "./consumer";
 import { useHScroll, HArrows } from "./hscroll";
 import { Btn, Chip, Modal, SectionHead, cx } from "./ui";
+import { isTestSite } from "./standby";
+
+// Nouveautés encore à l'essai : visibles seulement sur le site de test (/demo-x7q4/).
+// Sur le site officiel (01/12/2026), seul le premier lancement en 2 questions est activé.
+// Pour publier une nouveauté sur l'officiel, retirer sa condition « TRIAL ».
+export const TRIAL = isTestSite();
 
 // ---------- Dernière visite ----------
 // Une visite se termine après 30 min sans ouvrir le site. On retient la fin de la visite précédente
@@ -95,6 +101,10 @@ function Rail({ children }: any) {
 }
 
 export function ForYou({ onEdit }: { onEdit: () => void }) {
+  if (!TRIAL) return null;
+  return <ForYouRow onEdit={onEdit} />;
+}
+function ForYouRow({ onEdit }: { onEdit: () => void }) {
   const { s } = useStore();
   const cat = useCatalog();
   const { commune, interests } = s.profile;

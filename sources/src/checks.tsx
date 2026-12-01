@@ -12,6 +12,7 @@ import { sb } from "./backend";
 import { useNav } from "./nav";
 import { useDemo } from "./demo";
 import { Btn, IconBtn, Modal, Field, Empty, Stat, Confirm, Segmented, cx } from "./ui";
+import { isTestSite } from "./standby";
 
 export type CheckKind = "in" | "out" | "price";
 export interface Check { id: string; user_id?: string; product_id: string; merchant_id: string; kind: CheckKind; seen_price: number | null; status: "open" | "done"; created_at: string; handled_at?: string | null }
@@ -63,6 +64,10 @@ export const checksApi = {
 
 // ---------- Page « Moi » : ce que mes retours ont apporté ----------
 export function MyHelpCard() {
+  if (!isTestSite()) return null; // à l'essai sur le site de test seulement
+  return <MyHelp />;
+}
+function MyHelp() {
   const { s } = useStore();
   const demo = useDemo();
   const [r, setR] = useState<{ n: number; done: number } | null>(null);
@@ -132,7 +137,7 @@ export function StoreCheck({ p, m }: { p: Product; m: Merchant }) {
     toast(`Merci ! ${m.name} est prévenu.`);
     checksApi.summary(p.id).then(setSm);
     // Petit encouragement : le nombre de retours du mois
-    if (s.me) checksApi.mine(s.me.id).then((r) => { if (r && r.n > 1) setTimeout(() => toast(`C'est votre ${r.n}e retour ce mois-ci. Bravo !`), 1800); });
+    if (s.me && isTestSite()) checksApi.mine(s.me.id).then((r) => { if (r && r.n > 1) setTimeout(() => toast(`C'est votre ${r.n}e retour ce mois-ci. Bravo !`), 1800); });
   };
   return (
     <div className="scheck">

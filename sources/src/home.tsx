@@ -13,7 +13,7 @@ import { dealState, dealBadge, dealWhen, isRestoProduct } from "./deals";
 import { Scope, SCOPES, suggest, brandsOf, inStock, recentSearches, pushRecent, clearRecent, highlight, recentViews, clearViews } from "./finder";
 import { useDemo } from "./demo";
 import { HowBand } from "./how";
-import { WelcomeSheet, welcomeDone, ForYou, HomeSkeleton } from "./welcome";
+import { WelcomeSheet, welcomeDone, ForYou, HomeSkeleton, TRIAL } from "./welcome";
 import { useHScroll, HArrows } from "./hscroll";
 import { Btn, ProductVisual, MerchantLogo, SectionHead, cx } from "./ui";
 
@@ -187,7 +187,7 @@ export function Home() {
     return Array.from(new Set([...recentSearches(), ...top, ...fromCat, ...IDEAS].map((x) => x.trim()).filter(Boolean))).slice(0, 8);
   }, [s.searchLog, brands]);
   // Premier chargement sans catalogue gardé sur l'appareil : cartes fantômes au lieu de « Lancement en cours »
-  const loading = !s.ready && !s.cached && cat.length === 0 && !demo.on;
+  const loading = TRIAL && !s.ready && !s.cached && cat.length === 0 && !demo.on;
   const emptyCatalog = cat.length === 0 && !loading;
   // Premier lancement : 2 questions (commune, centres d'intérêt), une seule fois par appareil
   const [welcome, setWelcome] = useState(false);

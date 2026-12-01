@@ -50,6 +50,11 @@ git mv -f demo-x7q4/index.html index.html && git commit -m "Remise en ligne du p
 - **« Arrive dans N jours »** (29/11/2026, `isUpcoming` / `arrivesIn` dans `sources/src/data.ts`) : un arrivage publié avec une date à venir (quel que soit le statut choisi) affiche « Arrive demain » ou « Arrive dans N jours » sur les cartes, la fiche produit, « À la une », « Bientôt en magasin » et dans Pro > Publications ; il compte comme « Bientôt disponible » (filtres, hors « En stock ») jusqu'au jour J, puis reprend son statut. Jours comptés à l'heure de Nouméa. Aucun changement Supabase.
 - **Comment ça marche** (`sources/src/how.tsx`) : bandeau refermable sur l'accueil (3 étapes, créer un compte, je suis commerçant) et page `#/comment-ca-marche` avec onglets client / commerçant et questions fréquentes. Lien aussi en pied de page.
 
+## Accueil plus personnel (01/12/2026, `sources/src/welcome.tsx`)
+
+- **Premier lancement en 2 questions** (site officiel et site de test) : « Où êtes-vous ? » puis « Touchez ce qui vous plaît ». Remplit la commune et les centres d'intérêt du profil. Une seule fois par appareil (`arrivage-bienvenue`), pas en mode démonstration. Pour le revoir : navigation privée.
+- **À l'essai sur le site de test seulement** (condition `TRIAL` dans `welcome.tsx`, `isTestSite()` dans `checks.tsx`) : rangée « Nouveau depuis votre dernière visite » / « Pour vous » sur l'accueil (dernière visite gardée sur l'appareil, `arrivage-visites`), cartes fantômes pendant le premier chargement, encadré « N retours en magasin ce mois-ci » dans la page Moi. Pour les publier sur l'officiel, retirer la condition puis reconstruire.
+
 ## Revue complète du 30/11/2026 (fluidité et incohérences)
 
 - **Ouverture instantanée** : le catalogue public de la dernière visite (commerces actifs, produits en ligne, avis publiés, réglages) est gardé sur l'appareil (`arrivage-catalogue-v1`, `loadCache`/`saveCache` dans `store.tsx`). Dès la 2e visite, l'accueil s'affiche tout de suite puis se met à jour quand le serveur répond ; sans connexion, on voit le dernier catalogue au lieu d'une page vide. Pro et Admin attendent toujours de savoir qui est connecté ; si le site était en stand-by ou l'appareil bloqué, l'écran de chargement reste affiché comme avant.
