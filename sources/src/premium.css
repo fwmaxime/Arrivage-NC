@@ -1,0 +1,233 @@
+/* ============================================================================
+   ARRIVAGE — Couche « Premium » (02/12/2026)
+   Ajoutée APRÈS styles.css par sources/premium.sh. Ne touche ni au code React
+   ni aux données : seulement l'apparence. Garde les couleurs du logo
+   (marine, crème, orange) et les thèmes clair / sombre.
+   Principes : titres en serif éditoriale (Fraunces), plus d'air, bordures
+   remplacées par des ombres douces en couches, grain discret, détails dorés
+   sur l'orange, mouvements plus lents et plus doux.
+   ========================================================================== */
+
+:root {
+  --f-lux: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --lux-ease: cubic-bezier(.2, .7, .2, 1);
+  --lux-hair: color-mix(in srgb, var(--fg) 7%, transparent);
+  --lux-shadow: 0 1px 1px color-mix(in srgb, var(--ink) 4%, transparent), 0 2px 4px color-mix(in srgb, var(--ink) 4%, transparent), 0 8px 24px -6px color-mix(in srgb, var(--ink) 10%, transparent);
+  --lux-shadow-hi: 0 1px 1px color-mix(in srgb, var(--ink) 4%, transparent), 0 6px 12px color-mix(in srgb, var(--ink) 6%, transparent), 0 24px 48px -12px color-mix(in srgb, var(--ink) 22%, transparent);
+  --lux-glow: color-mix(in srgb, var(--orange) 55%, #FFD9A8);
+}
+:root[data-theme="dark"] {
+  --lux-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px -6px rgba(0,0,0,.5);
+  --lux-shadow-hi: 0 1px 0 rgba(255,255,255,.06) inset, 0 24px 48px -12px rgba(0,0,0,.7);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lux-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px -6px rgba(0,0,0,.5);
+    --lux-shadow-hi: 0 1px 0 rgba(255,255,255,.06) inset, 0 24px 48px -12px rgba(0,0,0,.7);
+  }
+}
+
+/* ---------- Base ---------- */
+body { font-feature-settings: "ss01", "cv11"; letter-spacing: -0.003em; }
+::selection { background: color-mix(in srgb, var(--orange) 30%, transparent); }
+/* Grain papier très léger sur tout le fond (effet impression) */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .35; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] body::after { mix-blend-mode: screen; opacity: .18; }
+#root { position: relative; z-index: 1; }
+
+/* Titres : serif éditoriale, plus fine et plus élégante */
+h1, h2, .page-title, .shead h2, .alert-cta h2, .launch h2 {
+  font-family: var(--f-lux); font-weight: 500; letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 96, "SOFT" 30;
+}
+h3 { letter-spacing: -0.015em; }
+.price { font-family: var(--f-lux); font-weight: 600; letter-spacing: -0.01em; font-variation-settings: "opsz" 36; }
+
+/* ---------- En-tête ---------- */
+.chead { background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: saturate(1.4) blur(18px); -webkit-backdrop-filter: saturate(1.4) blur(18px); border-bottom-color: var(--lux-hair); }
+.chead-in { padding-block: 14px; }
+.demobar { background: linear-gradient(90deg, color-mix(in srgb, var(--green) 96%, #000), var(--green)); }
+
+/* ---------- Boutons ---------- */
+.btn { transition: transform .25s var(--lux-ease), background .25s, box-shadow .3s var(--lux-ease), border-color .25s, color .25s; letter-spacing: -0.005em; }
+.btn-accent {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 90%, #8A3A00) 100%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 -1px 0 rgba(0,0,0,.08) inset, 0 6px 16px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.btn-accent:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 10px 24px -8px color-mix(in srgb, var(--accent) 80%, transparent); }
+.btn-primary { box-shadow: 0 1px 0 rgba(255,255,255,.12) inset, 0 6px 16px -8px color-mix(in srgb, var(--primary) 70%, transparent); }
+.btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+.btn-outline { border-color: var(--lux-hair); box-shadow: var(--lux-shadow); }
+.btn-outline:hover:not(:disabled) { border-color: color-mix(in srgb, var(--fg) 25%, transparent); }
+
+/* ---------- Le grand bloc de recherche de l'accueil ---------- */
+.finder {
+  border-radius: calc(34px * var(--rs));
+  background:
+    radial-gradient(120% 80% at 50% -10%, color-mix(in srgb, var(--green) 70%, #2C5E86) 0%, transparent 60%),
+    radial-gradient(60% 60% at 100% 100%, color-mix(in srgb, var(--orange) 22%, transparent) 0%, transparent 70%),
+    radial-gradient(50% 50% at 0% 100%, color-mix(in srgb, #1FA3A0 18%, transparent) 0%, transparent 70%),
+    var(--green);
+  box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 40px 80px -40px color-mix(in srgb, var(--green) 80%, transparent);
+  padding-top: clamp(40px, 7vw, 96px); padding-bottom: clamp(28px, 4vw, 52px);
+  isolation: isolate;
+}
+/* Fines lignes de « houle » et grain dans le bloc */
+.finder::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0; opacity: .5;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240' viewBox='0 0 600 240'%3E%3Cg fill='none' stroke='%23FCF0DC' stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M0 200 C150 170 300 230 450 190 S600 170 600 170'/%3E%3Cpath d='M0 215 C150 185 300 245 450 205 S600 185 600 185'/%3E%3Cpath d='M0 230 C150 200 300 260 450 220 S600 200 600 200'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 100% auto, 160px 160px; background-repeat: no-repeat, repeat; background-position: bottom center, 0 0;
+}
+.finder-glow { opacity: .6; }
+.finder-in { gap: 16px; }
+.finder-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px; color: var(--lux-glow); font-weight: 600; letter-spacing: .18em; font-size: 11px;
+}
+.finder-eyebrow::before, .finder-eyebrow::after { content: ""; width: 28px; height: 1px; background: currentColor; opacity: .5; }
+.finder h1 {
+  font-family: var(--f-lux); font-weight: 400; font-size: clamp(38px, 6.4vw, 84px); line-height: .98; letter-spacing: -0.035em;
+  font-variation-settings: "opsz" 144, "SOFT" 50; text-wrap: balance;
+}
+.finder-sub { font-size: clamp(15px, 1.7vw, 18px); line-height: 1.55; opacity: .9; max-width: 52ch; }
+
+/* Barre de recherche : verre dépoli, plus haute */
+.finder .ss-bar {
+  background: var(--surface) !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 1px 0 rgba(255,255,255,.6) inset, 0 30px 60px -20px rgba(0,0,0,.55) !important;
+  transition: box-shadow .3s var(--lux-ease), transform .3s var(--lux-ease);
+}
+.finder .ss-bar:focus-within { transform: translateY(-1px); box-shadow: 0 0 0 4px color-mix(in srgb, var(--orange) 35%, transparent), 0 30px 60px -20px rgba(0,0,0,.6) !important; }
+.finder .ss-scopes button { transition: background .25s, color .25s; }
+
+/* Raccourcis (Promos, En stock…) : pastilles en verre */
+.qchip {
+  background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+  border-color: rgba(255,255,255,.14); backdrop-filter: blur(6px); padding: 9px 16px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.08) inset;
+  transition: background .25s, transform .25s var(--lux-ease), border-color .25s;
+}
+.qchip:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.28); }
+.qchip span { background: linear-gradient(180deg, color-mix(in srgb, var(--orange) 80%, #fff), var(--orange)); }
+.finder-ideas button { font-weight: 500; text-decoration-thickness: 1px; }
+
+/* « À la une » */
+.spot-head { color: var(--lux-glow); letter-spacing: .16em; }
+.spot-card {
+  border-radius: calc(20px * var(--rs)); padding: 10px; gap: 12px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 20px 40px -18px rgba(0,0,0,.6);
+  transition: transform .35s var(--lux-ease), box-shadow .35s var(--lux-ease);
+}
+.spot-card:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 28px 50px -18px rgba(0,0,0,.7); }
+.spot-thumb { border-radius: calc(14px * var(--rs)); }
+.spot-txt b { font-weight: 600; }
+
+/* ---------- Sections ---------- */
+.sec { margin-top: clamp(48px, 6vw, 80px); }
+.shead { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--lux-hair); }
+.shead h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.05; }
+.shead p { font-size: 14px; margin-top: 6px; }
+.shead .link { font-weight: 500; text-decoration: none; position: relative; }
+.shead .link::after { content: ""; position: absolute; left: 0; right: 18px; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(.35); transform-origin: left; transition: transform .35s var(--lux-ease); opacity: .6; }
+.shead .link:hover::after { transform: scaleX(1); }
+.eyebrow { letter-spacing: .16em; }
+
+/* ---------- Cartes produit ---------- */
+.pcard {
+  border: 0; border-radius: calc(22px * var(--rs)); box-shadow: var(--lux-shadow);
+  transition: transform .45s var(--lux-ease), box-shadow .45s var(--lux-ease);
+}
+.pcard:hover { transform: translateY(-4px); box-shadow: var(--lux-shadow-hi); }
+.pcard-media { padding: 8px 8px 0; }
+.pcard-media .pv { border-radius: calc(16px * var(--rs)); }
+.pcard-media .pv img, .pcard-media .pv-icon { transition: transform .8s var(--lux-ease); }
+.pcard:hover .pcard-media .pv img { transform: scale(1.04); }
+.pcard:hover .pcard-media .pv-icon { transform: scale(1.06) rotate(-2deg); }
+.pcard-body { padding: 14px 16px 16px; gap: 3px; }
+.pcard-cat { font-size: 10.5px; letter-spacing: .14em; font-weight: 600; }
+.pcard-name { font-size: 15.5px; font-weight: 600; letter-spacing: -0.015em; }
+.pcard-foot { padding-top: 12px; }
+.pcard .price { font-size: 21px; }
+.pv-brand { font-family: var(--f-lux); font-weight: 500; font-style: italic; letter-spacing: -0.02em; }
+.pv-grain { opacity: .7; }
+
+/* Pastilles d'état : plus fines */
+.pill { font-weight: 600; letter-spacing: .005em; backdrop-filter: blur(8px); }
+
+/* ---------- Catégories ---------- */
+.cats2 { gap: 12px; }
+.cat2 { border: 0; border-radius: calc(22px * var(--rs)); box-shadow: var(--lux-shadow); padding: 18px 10px 16px; transition: transform .45s var(--lux-ease), box-shadow .45s var(--lux-ease); }
+.cat2:hover { transform: translateY(-4px); box-shadow: var(--lux-shadow-hi); }
+.cat2-l { font-weight: 600; letter-spacing: -0.01em; }
+.cat2-art, .cat2-stage { transition: transform .6s var(--lux-ease); }
+.cat2:hover .cat2-art, .cat2:hover .cat2-stage { transform: translateY(-3px) scale(1.04); }
+
+/* ---------- Marques ---------- */
+.brand2 { border: 0; box-shadow: var(--lux-shadow); border-radius: calc(18px * var(--rs)); transition: transform .35s var(--lux-ease), box-shadow .35s var(--lux-ease); }
+.brand2:hover { transform: translateY(-2px); box-shadow: var(--lux-shadow-hi); }
+.brand2-mono { font-family: var(--f-lux); font-style: italic; font-weight: 500; }
+
+/* ---------- Commerces ---------- */
+.mcard { border: 0; border-radius: calc(22px * var(--rs)); box-shadow: var(--lux-shadow); transition: transform .45s var(--lux-ease), box-shadow .45s var(--lux-ease); }
+.mcard:hover { transform: translateY(-4px); box-shadow: var(--lux-shadow-hi); }
+.mcard-cover { height: 96px; }
+.mcard-name { font-family: var(--f-lux); font-weight: 600; font-size: 17px; letter-spacing: -0.015em; }
+
+/* ---------- Bientôt en magasin ---------- */
+.soon { border: 0; box-shadow: var(--lux-shadow); border-radius: calc(20px * var(--rs)); transition: transform .35s var(--lux-ease), box-shadow .35s var(--lux-ease); }
+.soon:hover { transform: translateY(-2px); box-shadow: var(--lux-shadow-hi); }
+.soon-date { background: var(--green); color: var(--green-fg); }
+.soon-date span { color: var(--lux-glow); }
+.soon-date strong { font-family: var(--f-lux); font-weight: 500; }
+
+/* ---------- Encadrés (premiers pas, alerte) ---------- */
+.launch, .alert-cta { border: 0; border-radius: calc(28px * var(--rs)); box-shadow: var(--lux-shadow); }
+.launch h2, .alert-cta h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.05; }
+.alert-cta {
+  background:
+    radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--orange) 14%, transparent), transparent 60%),
+    var(--surface);
+  padding: clamp(28px, 4vw, 48px);
+}
+.welcome-steps > *, .launch-steps > * { border-color: var(--lux-hair) !important; }
+
+/* ---------- Pied de page ---------- */
+.cfoot { border-top-color: var(--lux-hair); padding-top: 40px; }
+
+/* ---------- Barre du bas (téléphone) ---------- */
+.bottomnav {
+  background: color-mix(in srgb, var(--surface) 80%, transparent); backdrop-filter: saturate(1.6) blur(22px); -webkit-backdrop-filter: saturate(1.6) blur(22px);
+  border-top-color: var(--lux-hair); box-shadow: 0 -10px 30px -18px color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.bottomnav button.is-on::before { width: 5px; height: 5px; border-radius: 50%; transform: translateY(-9px); }
+
+/* ---------- Fiches (produit, commerce) ---------- */
+.page-title { font-weight: 500; }
+.facts > *, .md-side, .side-card { border-color: var(--lux-hair); }
+
+/* ---------- Entrées animées (une seule fois, sans bloquer) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .finder-in > * { animation: lux-rise .9s var(--lux-ease) both; }
+  .finder-in > *:nth-child(2) { animation-delay: .06s; }
+  .finder-in > *:nth-child(3) { animation-delay: .12s; }
+  .finder-in > *:nth-child(4) { animation-delay: .18s; }
+  .finder-in > *:nth-child(5) { animation-delay: .24s; }
+  .finder-in > *:nth-child(n+6) { animation-delay: .3s; }
+}
+@keyframes lux-rise { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 640px) {
+  .finder { border-radius: calc(28px * var(--rs)); padding-top: 36px; }
+  .finder h1 { font-size: clamp(38px, 11vw, 52px); }
+  .finder-eyebrow::before, .finder-eyebrow::after { display: none; }
+  .finder-eyebrow { letter-spacing: .12em; }
+  .shead h2 { font-size: 26px; }
+  .pcard { border-radius: calc(18px * var(--rs)); }
+  .pcard-body { padding: 10px 12px 12px; }
+  .pcard .price { font-size: 18px; }
+}
