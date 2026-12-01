@@ -1,0 +1,160 @@
+/* ======================================================================
+   Design « Fil » (site de test, 01/12/2026). Classe « fil » sur <html>, posée par app.tsx.
+   Une appli de découverte plutôt qu'un catalogue : fond blanc, les produits en grand,
+   les commerces en « stories » en haut de l'accueil, les infos posées sur l'image.
+   Les couleurs sont imposées (!important) par-dessus le thème de Personnalisation pendant l'essai.
+   ====================================================================== */
+html.fil {
+  --bg: #FFFFFF !important; --surface: #FFFFFF !important; --surface-2: #F7F7F8 !important; --soft: #F2F2F4 !important; --line: #EBEBEE !important; --line-2: #D9D9DE !important;
+  --fg: #16181D !important; --muted: #6B7079 !important; --primary: #16181D !important; --primary-fg: #FFFFFF !important;
+  --accent: #FF7A1F !important; --accent-fg: #16181D !important; --accent-ink: #B04A00 !important; --orange: #FF7A1F !important; --orange-fg: #16181D !important;
+  --green: #16181D !important; --green-fg: #FFFFFF !important; --green-fg-2: #C9CCD2 !important; --neg: #D93A2B !important; --rs: 1.25 !important;
+  color-scheme: light !important;
+}
+.fil body { font-size: 15px; }
+.fil h1, .fil h2, .fil h3 { letter-spacing: -0.03em; }
+/* Plus de petites capitales espacées */
+.fil .sponso, .fil .pv-sub, .fil .pcard-cat, .fil .eyebrow, .fil .mcard-fict, .fil .crumb, .fil .facts dt, .fil .lbl, .fil .seller-kicker, .fil .sg-head, .fil .spot-head, .fil .spot-foot i, .fil .more-title { text-transform: none; letter-spacing: 0; }
+
+/* ---------- En-tête blanc ---------- */
+.fil .chead { background: rgba(255, 255, 255, .94); backdrop-filter: saturate(1.4) blur(16px); border-bottom: 1px solid var(--line); }
+.fil .cnav button.is-on { background: var(--fg); color: #fff; }
+.fil .locbtn { background: var(--soft); border-color: transparent; }
+.fil .chead-login { background: var(--fg); color: #fff; }
+
+/* ---------- Stories des commerces ---------- */
+.stories { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; padding: 14px var(--gut-r) 6px var(--gut); margin: 0 calc(-1 * var(--gut-r)) 0 calc(-1 * var(--gut)); scroll-snap-type: x proximity; }
+.stories::-webkit-scrollbar { display: none; }
+.story { flex: 0 0 auto; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 6px; scroll-snap-align: start; }
+.story-ring { position: relative; padding: 3px; border-radius: 50%; background: var(--line-2); transition: transform .15s; }
+.story.is-new .story-ring { background: conic-gradient(from 210deg, #FF7A1F, #FFC24D, #FF5A3C, #FF7A1F); }
+.story-ring .mlogo { display: flex; border: 3px solid #fff; box-sizing: content-box; }
+.story:hover .story-ring { transform: scale(1.05); }
+.story:active .story-ring { transform: scale(.95); }
+.story:focus-visible { outline: none; }
+.story:focus-visible .story-ring { box-shadow: 0 0 0 3px var(--fg); }
+.story-name { width: 100%; font-size: 12px; font-weight: 500; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--fg); }
+.story:not(.is-new) .story-name { color: var(--muted); }
+
+/* ---------- Visionneuse plein écran ---------- */
+.sv { position: fixed; inset: 0; z-index: 300; background: rgba(8, 9, 12, .94); display: grid; place-items: center; animation: sv-in .2s ease; }
+@keyframes sv-in { from { opacity: 0; } }
+.sv-frame { position: relative; width: min(100vw, 440px); height: min(100dvh, 880px); background: #0E1014; color: #fff; display: flex; flex-direction: column; overflow: hidden; user-select: none; -webkit-user-select: none; }
+@media (min-width: 600px) { .sv-frame { border-radius: 22px; height: min(92dvh, 860px); } }
+.sv-bars { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; display: flex; gap: 4px; z-index: 3; }
+.sv-bars span { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .28); overflow: hidden; }
+.sv-bars i { display: block; height: 100%; width: 0; background: #fff; }
+.sv-bars .is-done i { width: 100%; }
+.sv-bars .is-on i { animation: sv-bar linear forwards; }
+.sv-bars .is-paused i { animation-play-state: paused; }
+@keyframes sv-bar { to { width: 100%; } }
+.sv-head { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; padding: calc(24px + env(safe-area-inset-top, 0px)) 12px 10px 14px; }
+.sv-head > div { display: flex; flex-direction: column; min-width: 0; }
+.sv-head strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-head small { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: #B8BDC6; }
+.sv-close { margin-left: auto; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.sv-close:hover { background: rgba(255, 255, 255, .1); }
+.sv-media { flex: 1; min-height: 0; padding: 0 12px; animation: sv-media .35s ease; }
+@keyframes sv-media { from { opacity: .3; transform: scale(.97); } }
+.sv-media .pv { height: 100%; aspect-ratio: auto; border-radius: 18px; }
+.sv-media .pv-brand { font-size: 30px; }
+.sv-info { position: relative; z-index: 3; padding: 16px 18px calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 6px; }
+.sv-status { align-self: flex-start; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: #FFD7B8; }
+.sv-info h2 { font-size: clamp(22px, 6vw, 28px); line-height: 1.1; }
+.sv-info .pinfo-price { font-size: 26px; color: #fff; }
+.sv-info .price-deal { color: #FF9C86; }
+.sv-info .price-was { color: #A9AEB7; }
+.sv-cta { margin-top: 10px; height: 52px; border-radius: 16px; background: #fff; color: #16181D; font-weight: 700; font-size: 15.5px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.sv-cta:active { transform: scale(.98); }
+.sv-tap { position: absolute; top: 80px; bottom: 210px; z-index: 2; background: transparent; }
+.sv-prev { left: 0; width: 34%; }
+.sv-next { right: 0; width: 66%; }
+@media (prefers-reduced-motion: reduce) { .sv, .sv-media { animation: none; } }
+
+/* ---------- Accueil : recherche simple, sans grand bandeau ---------- */
+.fil .home2 { padding-top: 0; }
+.fil .finder { background: transparent; color: var(--fg); border-radius: 0; margin-inline: 0; padding: 18px 0 8px; }
+.fil .finder-glow, .fil .finder-eyebrow { display: none; }
+.fil .finder-in { max-width: none; align-items: stretch; text-align: left; gap: 10px; }
+.fil .finder h1 { font-size: clamp(28px, 4.2vw, 46px); font-weight: 800; line-height: 1.04; color: var(--fg); }
+.fil .finder-sub { color: var(--muted); max-width: 52ch; font-size: 15px; margin-bottom: 4px; }
+.fil .ss-scopes { justify-content: flex-start; margin-bottom: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.fil .ss-scopes::-webkit-scrollbar { display: none; }
+.fil .ss-scopes button { flex: 0 0 auto; color: var(--muted); }
+.fil .ss-scopes button:hover { color: var(--fg); background: var(--soft); }
+.fil .ss-scopes button.is-on { background: var(--fg); color: #fff; }
+.fil .ss-big .ss-bar { background: var(--soft); box-shadow: none; padding: 4px; border-radius: 16px; max-width: 760px; }
+.fil .ss-big .ss-bar:focus-within { background: #fff; box-shadow: 0 0 0 2px var(--fg); }
+.fil .ss-go { border-radius: 12px; height: 48px; }
+.fil .finder-quick { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gut)) calc(-1 * var(--gut-r)); padding-inline: var(--gut) var(--gut-r); }
+.fil .finder-quick::-webkit-scrollbar { display: none; }
+.fil .qchip { flex: 0 0 auto; background: var(--soft); color: var(--fg); border: 0; }
+.fil .qchip:hover { background: var(--line); }
+.fil .qchip span { background: var(--fg); color: #fff; }
+.fil .finder-ideas { justify-content: flex-start; color: var(--muted); }
+.fil .finder-ideas button { color: var(--fg); text-decoration-color: var(--line-2); }
+.fil .spot { margin-inline: 0; width: 100%; }
+.fil .spot-head { color: var(--fg); margin-inline: 0; font-size: 14px; }
+.fil .spot-head span { color: var(--muted); }
+.fil .spot-rail { padding-inline: 0; }
+.fil .spot-card { background: var(--surface-2); box-shadow: none; border: 1px solid var(--line); }
+.fil .harrows-spot button, .fil .harrows-rail button { background: #fff; border: 1px solid var(--line); color: var(--fg); }
+@media (max-width: 640px) {
+  .fil .spot { margin-inline: calc(-1 * var(--gut)) calc(-1 * var(--gut-r)); width: auto; }
+  .fil .spot-head { margin-inline: var(--gut); }
+  .fil .spot-rail { padding-inline: var(--gut); scroll-padding-inline: var(--gut); }
+}
+
+/* ---------- Produits : l'image en grand, les infos posées dessus ---------- */
+.fil .pcard { border: 0; border-radius: 22px; background: #0E1014; overflow: hidden; isolation: isolate; }
+.fil .pcard:hover { transform: none; box-shadow: none; }
+.fil .pcard:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+.fil .pcard-media { padding: 0; }
+.fil .pcard-media .pv { aspect-ratio: 4 / 5; border-radius: 0; transition: transform .4s ease; }
+.fil .pcard:hover .pcard-media .pv { transform: scale(1.04); }
+.fil .pcard-media .pv-meta { top: 16%; bottom: auto; }
+.fil .pcard-body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 56px 14px 14px; gap: 2px; color: #fff; background: linear-gradient(to bottom, rgba(14, 16, 20, 0), rgba(14, 16, 20, .55) 32%, rgba(14, 16, 20, .9)); pointer-events: none; }
+.fil .pcard-cat { color: #FFC9A3; font-size: 12px; font-weight: 600; }
+.fil .pcard-name { color: #fff; font-family: var(--f-display); font-size: 16.5px; font-weight: 700; }
+.fil .pcard-merchant, .fil .pcard-meta { color: rgba(255, 255, 255, .78); }
+.fil .pcard-foot { padding-top: 6px; }
+.fil .pcard-foot .price { color: #fff; font-size: 19px; }
+.fil .pcard-foot .price-deal { color: #FFB199; }
+.fil .pcard-foot .price-was { color: rgba(255, 255, 255, .6); }
+.fil .pcard .deal-badge, .fil .pcard .sponso, .fil .pcard .tryon-tag { display: none; }
+.fil .pcard-top { top: 12px; left: 12px; right: 56px; display: flex; flex-wrap: wrap; gap: 4px; }
+.fil .fav-overlay { top: 10px; right: 10px; background: rgba(255, 255, 255, .92); box-shadow: none; }
+.fil .rail { grid-auto-columns: calc((100% - 3 * 14px) / 4); gap: 14px; }
+@media (max-width: 1100px) { .fil .rail { grid-auto-columns: calc((100% - 2 * 14px) / 3); } }
+@media (max-width: 760px) {
+  .fil .rail { grid-auto-columns: 66%; gap: 10px; }
+  .fil .grid, .fil .grid-explore { gap: 10px; }
+  .fil .pcard { border-radius: 18px; }
+  .fil .pcard-body { padding: 44px 10px 10px; }
+  .fil .pcard-name { font-size: 14.5px; }
+  .fil .pcard-foot .price { font-size: 16px; }
+  .fil .pcard-meta { display: none; }
+}
+
+/* ---------- Rubriques et tuiles ---------- */
+.fil .sec { margin-top: 40px; }
+.fil .shead h2 { font-size: clamp(21px, 2.3vw, 27px); font-weight: 800; }
+.fil .shead .link { text-decoration: none; color: var(--muted); }
+.fil .shead .link:hover { color: var(--fg); }
+.fil .cat2, .fil .cat2.has-art { background: var(--soft); border: 0; border-radius: 22px; box-shadow: none; }
+.fil .cat2:hover, .fil .cat2.has-art:hover { background: var(--line); box-shadow: none; transform: none; }
+.fil .cat2-stage, .fil .cat2-stage::before { background: transparent !important; border: 0 !important; }
+@media (max-width: 700px) { .fil .cat2.has-art { background: transparent; } .fil .cat2-stage { background: var(--soft) !important; border-radius: 50% !important; } }
+.fil .brand2, .fil .soon, .fil .mcard, .fil .how-band, .fil .launch, .fil .alert-cta, .fil .me-row, .fil .me-id, .fil .seller, .fil .store-card { border-color: transparent; background: var(--surface-2); }
+.fil .brand2-mono, .fil .soon-date { background: #fff; }
+
+/* ---------- Fiche produit ---------- */
+.fil .pinfo-title { font-weight: 800; }
+.fil .pinfo-actions .btn-accent { border-radius: 16px; }
+.fil .pinfo-actions .btn-outline { border-radius: 16px; }
+
+/* ---------- Barre du bas ---------- */
+.fil .bottomnav { background: rgba(255, 255, 255, .96); }
+.fil .bn-fab { background: var(--fg); color: #fff; border-color: #fff; box-shadow: none; }
+.fil .bottomnav button.is-on::before { background: var(--fg); }
+.fil .cfoot { background: var(--surface-2); box-shadow: 0 0 0 100vmax var(--surface-2); clip-path: inset(0 -100vmax); border-top: 0; }

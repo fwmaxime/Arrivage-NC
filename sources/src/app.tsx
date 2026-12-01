@@ -36,16 +36,8 @@ import { useStandby, StandbyPage, StandbySplash, StandbyAdminBar } from "./stand
 import { useFete, useApplyFete, FetePreviewBar, AdminFetesPage } from "./fetes";
 import { AdminIdeasPage } from "./idees";
 
-// Nouveau design (redesign.css) : seulement sur le site de test. Le site officiel garde l'ancien tant qu'on ne l'a pas validé.
-if (/\/demo-x7q4\//.test(location.pathname)) {
-  document.documentElement.classList.add("rd");
-  // Design « Le quai » (quai.css, quai.tsx) : tableau des arrivées, bordereaux, conteneurs
-  document.documentElement.classList.add("quai");
-  const l = document.createElement("link");
-  l.rel = "stylesheet";
-  l.href = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Mono:wght@500;600;700&display=swap";
-  document.head.appendChild(l);
-}
+// Design « Fil » (fil.css, fil.tsx) : seulement sur le site de test. Le site officiel garde l'ancien design tant qu'on ne l'a pas validé.
+if (/\/demo-x7q4\//.test(location.pathname)) document.documentElement.classList.add("fil");
 
 const UI_KEY = "arrivage-ui-v2";
 // Nettoie les données du prototype (anciennes clés)

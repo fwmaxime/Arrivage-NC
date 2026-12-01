@@ -15,7 +15,7 @@ import { useDemo } from "./demo";
 import { HowBand } from "./how";
 import { WelcomeSheet, welcomeDone, ForYou, HomeSkeleton } from "./welcome";
 import { useHScroll, HArrows } from "./hscroll";
-import { isQuai, ArrivalsBoard } from "./quai";
+import { isFil, ShopStories } from "./fil";
 import { Btn, ProductVisual, MerchantLogo, SectionHead, cx } from "./ui";
 
 function Hl({ text, q }: { text: string; q: string }) {
@@ -224,6 +224,7 @@ export function Home() {
 
   return (
     <div className="page home2">
+      {isFil() && <ShopStories />}
       <section className="finder">
         <div className="finder-glow" aria-hidden />
         <div className="finder-in">
@@ -231,7 +232,6 @@ export function Home() {
           <h1>Trouvez-le près de chez vous.</h1>
           <p className="finder-sub">Cherchez un produit, une marque ou un commerce : ARRIVAGE vous dit qui l'a, où et à quel prix.</p>
           <SmartSearch big />
-          {isQuai() && <ArrivalsBoard />}
           {spotlight.length > 0 && <Spotlight list={spotlight} />}
           <div className="finder-quick">
             {quick.map((x) => <button key={x.l} className="qchip" onClick={x.run}><x.i size={15} />{x.l}{x.n ? <span>{x.n}</span> : null}</button>)}
