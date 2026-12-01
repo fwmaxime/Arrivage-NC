@@ -15,7 +15,6 @@ import { useDemo } from "./demo";
 import { HowBand } from "./how";
 import { WelcomeSheet, welcomeDone, ForYou, HomeSkeleton } from "./welcome";
 import { useHScroll, HArrows } from "./hscroll";
-import { isFil, ShopStories } from "./fil";
 import { Btn, ProductVisual, MerchantLogo, SectionHead, cx } from "./ui";
 
 function Hl({ text, q }: { text: string; q: string }) {
@@ -224,7 +223,6 @@ export function Home() {
 
   return (
     <div className="page home2">
-      {isFil() && <ShopStories />}
       <section className="finder">
         <div className="finder-glow" aria-hidden />
         <div className="finder-in">
@@ -277,7 +275,7 @@ export function Home() {
       )}
 
       {deals.length > 0 && (
-        <section className="sec">
+        <section className="sec sec-promos">
           <SectionHead title="Promos et offres du moment" sub="Promotions flash des commerces, aux dates indiquées" action={<button className="link" onClick={() => go("explore", { promo: 1 })}>Toutes les promos <ChevronRight size={15} /></button>} />
           <Rail>{deals.map((p) => <ProductCard key={p.id} p={p} />)}</Rail>
         </section>

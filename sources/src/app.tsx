@@ -36,8 +36,8 @@ import { useStandby, StandbyPage, StandbySplash, StandbyAdminBar } from "./stand
 import { useFete, useApplyFete, FetePreviewBar, AdminFetesPage } from "./fetes";
 import { AdminIdeasPage } from "./idees";
 
-// Design « Fil » (fil.css, fil.tsx) : seulement sur le site de test. Le site officiel garde l'ancien design tant qu'on ne l'a pas validé.
-if (/\/demo-x7q4\//.test(location.pathname)) document.documentElement.classList.add("fil");
+// Design « Marché coloré » (marche.css) : seulement sur le site de test. Le site officiel garde l'ancien design tant qu'on ne l'a pas validé.
+if (/\/demo-x7q4\//.test(location.pathname)) document.documentElement.classList.add("marche");
 
 const UI_KEY = "arrivage-ui-v2";
 // Nettoie les données du prototype (anciennes clés)

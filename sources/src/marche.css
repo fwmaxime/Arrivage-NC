@@ -1,0 +1,136 @@
+/* ======================================================================
+   Design « Marché coloré » (site de test, 01/12/2026, maquette n°3 retenue).
+   Classe « marche » sur <html>, posée par app.tsx. Vif et gourmand, façon appli de livraison :
+   en-tête orange arrondi, catégories en ronds, bandeau violet pour les promos, cartes sans cadre.
+   Les couleurs sont imposées (!important) par-dessus le thème de Personnalisation pendant l'essai.
+   ====================================================================== */
+html.marche {
+  --mo: #F56B12; /* orange de l'en-tête, un peu plus soutenu que le logo pour que le texte blanc se lise */
+  --violet: #2A1BA8; --jaune: #FFE14D;
+  --bg: #FFFFFF !important; --surface: #FFFFFF !important; --surface-2: #F7F7F9 !important; --soft: #F3F3F6 !important; --line: #ECECF0 !important; --line-2: #DADAE0 !important;
+  --fg: #1B1B1F !important; --muted: #6E6E78 !important; --primary: #1B1B1F !important; --primary-fg: #FFFFFF !important;
+  --accent: #FF7A1F !important; --accent-fg: #1B1B1F !important; --accent-ink: #C2470A !important; --orange: #FF7A1F !important; --orange-fg: #1B1B1F !important;
+  --green: #F56B12 !important; --green-fg: #FFFFFF !important; --green-fg-2: #FFE6D3 !important; --neg: #D93A2B !important; --rs: 1.3 !important;
+  color-scheme: light !important;
+}
+.marche body { font-size: 15px; }
+.marche h1, .marche h2, .marche h3 { letter-spacing: -0.025em; }
+.marche .sponso, .marche .pv-sub, .marche .pcard-cat, .marche .eyebrow, .marche .mcard-fict, .marche .crumb, .marche .facts dt, .marche .lbl, .marche .seller-kicker, .marche .sg-head, .marche .spot-head, .marche .spot-foot i, .marche .more-title { text-transform: none; letter-spacing: 0; }
+
+/* ---------- En-tête orange ---------- */
+.marche .chead { background: var(--mo); color: #fff; border-bottom: 0; }
+.marche .chead .logo { color: #fff; }
+.marche .chead .wordmark-dot { fill: var(--jaune); }
+.marche .cnav button { color: rgba(255, 255, 255, .85); }
+.marche .cnav button:hover { color: #fff; }
+.marche .cnav button.is-on { background: rgba(255, 255, 255, .2); color: #fff; }
+.marche .chead .locbtn { background: rgba(255, 255, 255, .18); border-color: transparent; color: #fff; }
+.marche .chead .iconbtn { color: #fff; }
+.marche .chead .iconbtn:hover, .marche .chead .iconbtn.is-active { background: rgba(255, 255, 255, .18); }
+.marche .chead .badge { background: var(--jaune); color: #1B1B1F; border-color: var(--mo); }
+.marche .chead .chead-login { background: #fff; color: #1B1B1F; }
+.marche .chead .search input, .marche .chead .ss-bar { border-color: transparent; }
+
+/* ---------- Accueil : l'en-tête se prolonge et s'arrondit en bas ---------- */
+.marche .home2 { padding-top: 0; }
+.marche .finder { margin-inline: calc(50% - 50vw); border-radius: 0 0 36px 36px; padding: clamp(18px, 3vw, 40px) max(var(--gut-r), calc(50vw - 660px)) clamp(24px, 3.4vw, 44px) max(var(--gut), calc(50vw - 660px)); }
+.marche .finder-glow { background: radial-gradient(40% 80% at 100% 0%, rgba(255, 225, 77, .35), transparent 70%); border-radius: inherit; }
+.marche .finder-eyebrow { display: none; }
+.marche .finder-in { max-width: none; align-items: stretch; text-align: left; gap: 10px; }
+.marche .finder h1 { font-size: clamp(28px, 4.6vw, 52px); font-weight: 800; line-height: 1.05; max-width: 18ch; }
+.marche .finder-sub { color: #FFF1E6; max-width: 54ch; margin-bottom: 4px; }
+.marche .finder .ss { max-width: 780px; }
+.marche .ss-scopes { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 8px; }
+.marche .ss-scopes::-webkit-scrollbar { display: none; }
+.marche .ss-scopes button { flex: 0 0 auto; color: #FFF1E6; }
+.marche .ss-scopes button:hover { background: rgba(255, 255, 255, .15); color: #fff; }
+.marche .ss-scopes button.is-on { background: #fff; color: var(--mo); }
+.marche .ss-big .ss-bar { box-shadow: 0 12px 30px -14px rgba(120, 40, 0, .55); }
+.marche .ss-big .ss-bar:focus-within { box-shadow: 0 0 0 4px var(--jaune); }
+.marche .ss-go { background: #1B1B1F; color: #fff; }
+.marche .finder-quick { justify-content: flex-start; }
+.marche .qchip { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .25); }
+.marche .qchip span { background: var(--jaune); color: #1B1B1F; }
+.marche .finder-ideas { justify-content: flex-start; color: #FFE6D3; }
+.marche .finder-ideas button { color: #fff; text-decoration-color: rgba(255, 255, 255, .5); }
+.marche .finder-ideas button:hover { text-decoration-color: var(--jaune); }
+.marche .spot-head { color: #fff; margin-inline: 0; }
+.marche .spot-head span { color: #FFE6D3; }
+.marche .spot-card { box-shadow: 0 10px 24px -14px rgba(120, 40, 0, .6); border-radius: 22px; }
+.marche .spot-thumb { border-radius: 16px; }
+@media (max-width: 640px) {
+  .marche .finder { border-radius: 0 0 28px 28px; }
+  .marche .finder-quick { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gut)) calc(-1 * var(--gut-r)); padding-inline: var(--gut) var(--gut-r); }
+  .marche .spot { margin-inline: calc(-1 * var(--gut)) calc(-1 * var(--gut-r)); width: auto; }
+  .marche .spot-head { margin-inline: var(--gut); }
+  .marche .spot-rail { padding-inline: var(--gut); scroll-padding-inline: var(--gut); }
+}
+
+/* ---------- Rubriques ---------- */
+.marche .sec { margin-top: 36px; }
+.marche .shead h2 { font-size: clamp(20px, 2.2vw, 26px); font-weight: 800; }
+.marche .shead .link { color: var(--accent-ink); text-decoration: none; }
+.marche .shead .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Promos : un grand bandeau violet, comme une bannière de magasin */
+.marche .sec-promos { background: var(--violet); color: #fff; border-radius: 32px; padding: 26px 22px 22px; position: relative; overflow: hidden; }
+.marche .sec-promos::before { content: ""; position: absolute; right: -60px; top: -80px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 225, 77, .35), transparent 65%); pointer-events: none; }
+.marche .sec-promos .shead h2 { color: #fff; font-size: clamp(24px, 3vw, 34px); font-weight: 900; }
+.marche .sec-promos .shead p { color: #CFC9FF; }
+.marche .sec-promos .shead .link { background: var(--jaune); color: #1B1B1F; padding: 8px 14px; border-radius: 999px; font-weight: 700; }
+.marche .sec-promos .shead .link:hover { text-decoration: none; filter: brightness(1.05); }
+.marche .sec-promos .pcard-name, .marche .sec-promos .pcard-foot .price { color: #fff; }
+.marche .sec-promos .pcard-cat { color: var(--jaune); }
+.marche .sec-promos .pcard-merchant, .marche .sec-promos .pcard-meta, .marche .sec-promos .price-was { color: #CFC9FF; }
+.marche .sec-promos .pcard-foot .price-deal { color: #FFB4A8; }
+.marche .sec-promos .rail-btn { background: #fff; border: 0; }
+@media (max-width: 760px) {
+  .marche .sec-promos { margin-inline: calc(-1 * var(--gut) + 8px) calc(-1 * var(--gut-r) + 8px); padding: 22px 16px 16px; border-radius: 26px; }
+  .marche .sec-promos .rail { margin-inline: -16px; padding-inline: 16px; scroll-padding-left: 16px; }
+}
+
+/* ---------- Cartes produit : image teintée et arrondie, sans cadre ---------- */
+.marche .pcard { background: transparent; border: 0; border-radius: 0; overflow: visible; }
+.marche .pcard:hover { transform: none; box-shadow: none; }
+.marche .pcard:hover .pcard-media .pv { transform: translateY(-3px); }
+.marche .pcard:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; border-radius: 24px; }
+.marche .pcard-media { padding: 0; }
+.marche .pcard-media .pv { border-radius: 24px; transition: transform .2s ease; }
+.marche .pcard-body { padding: 10px 4px 4px; gap: 2px; }
+.marche .pcard-cat { font-size: 12px; font-weight: 600; color: var(--accent-ink); }
+.marche .pcard-name { font-family: var(--f-display); font-size: 16px; font-weight: 700; }
+.marche .pcard-foot .price { font-size: 18px; font-weight: 800; color: #E2541A; }
+.marche .pcard-foot .price-deal { color: var(--neg); }
+.marche .fav-overlay { box-shadow: none; }
+.marche .pcard-top .pill { border-radius: 999px; }
+@media (max-width: 760px) { .marche .pcard-media .pv { border-radius: 20px; } .marche .pcard-foot .price { font-size: 16px; } }
+
+/* ---------- Catégories en ronds ---------- */
+.marche .cat2, .marche .cat2.has-art { background: transparent; border: 0; box-shadow: none; padding: 4px 2px 6px; gap: 8px; }
+.marche .cat2:hover, .marche .cat2.has-art:hover { box-shadow: none; transform: none; }
+.marche .cat2-stage { width: 96px; height: 96px; border-radius: 50%; background: color-mix(in srgb, var(--glow, #FF7A1F) 18%, #fff); transition: transform .18s; }
+.marche .cat2:hover .cat2-stage { transform: scale(1.06); }
+.marche .cat2-stage::before { display: none; }
+.marche .cat2-art { width: 62px; height: 62px; }
+.marche .cat2.has-art .cat2-l { font-family: var(--f-body); font-weight: 600; font-size: 13.5px; }
+@media (max-width: 700px) { .marche .cat2-stage { width: 70px; height: 70px; border: 0 !important; background: color-mix(in srgb, var(--glow, #FF7A1F) 18%, #fff) !important; } .marche .cat2-art { width: 46px; height: 46px; } .marche .cat2.has-art .cat2-l { font-size: 12px; } }
+
+/* ---------- Autres blocs : doux, sans bordure ---------- */
+.marche .brand2, .marche .soon, .marche .mcard, .marche .how-band, .marche .launch, .marche .alert-cta, .marche .me-row, .marche .me-id, .marche .seller, .marche .store-card { border-color: transparent; background: var(--surface-2); border-radius: 24px; }
+.marche .brand2-mono, .marche .soon-date { background: #fff; }
+.marche .how-band .eyebrow { color: var(--accent-ink); }
+.marche .btn-accent { background: var(--mo); color: #fff; }
+.marche .btn-accent:hover:not(:disabled) { box-shadow: 0 6px 18px -6px rgba(245, 107, 18, .6); }
+
+/* ---------- Fiche produit ---------- */
+.marche .pinfo-title { font-weight: 800; }
+.marche .pinfo-price .price { color: #E2541A; }
+.marche .pinfo-price .price-deal { color: var(--neg); }
+.marche .pmedia .pv, .marche .pgallery .pv { border-radius: 28px; }
+
+/* ---------- Barre du bas et pied de page ---------- */
+.marche .bottomnav { background: rgba(255, 255, 255, .97); }
+.marche .bottomnav button.is-on { color: var(--accent-ink); }
+.marche .bottomnav button.is-on::before { background: var(--mo); }
+.marche .bn-fab { background: var(--mo); color: #fff; border-color: #fff; }
+.marche .cfoot { background: var(--surface-2); box-shadow: 0 0 0 100vmax var(--surface-2); clip-path: inset(0 -100vmax); border-top: 0; }

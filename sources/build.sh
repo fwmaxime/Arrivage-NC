@@ -8,8 +8,8 @@ npx esbuild src/app.tsx --bundle --minify --format=iife --define:process.env.NOD
 OUT="$OUT" node -e '
 const fs=require("fs");
 let js=fs.readFileSync("dist/app.js","utf8").replace(/<\/script/gi,"<\\/script").replace(/<!--/g,"<\\!--");
-// fil.css : design « Fil », actif seulement sur le site de test (classe « fil », voir app.tsx)
-const css=fs.readFileSync("src/styles.css","utf8")+"\n"+fs.readFileSync("src/fil.css","utf8");
+// marche.css : design « Marché coloré », actif seulement sur le site de test (classe « marche », voir app.tsx)
+const css=fs.readFileSync("src/styles.css","utf8")+"\n"+fs.readFileSync("src/marche.css","utf8");
 const icon=fs.readFileSync("icon.html","utf8").trim();
 // Application installable (écran d accueil du téléphone) : manifeste, icônes, écrans de lancement iPhone. Voir pwa/.
 const splash=require("./pwa/splash-sizes.json").map(([w,h,r])=>`<link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait)" href="/icons/splash-${w*r}x${h*r}.png?v=2">`).join("\n");

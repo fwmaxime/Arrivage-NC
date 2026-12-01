@@ -107,9 +107,9 @@ Ordre à respecter. Chaque script peut être relancé sans risque. **Après tout
 - **Outil Excel** : `assets/xlsx-0.18.5.min.js` n'est chargé que sur la page Import (il n'est plus dans la page du site).
 - **Comptes employés** : Pro > Équipe (forfait Premium) > Inviter un membre. On envoie le lien et le code à l'employé, qui se connecte avec son propre compte sur `#/rejoindre-equipe`.
 
-## Design « Fil » du site de test (01/12/2026, en essai)
+## Design « Marché coloré » du site de test (01/12/2026, en essai)
 
-`sources/src/fil.css` et `sources/src/fil.tsx`. Actif seulement si l'adresse contient `/demo-x7q4/` (classe `fil` posée dans `app.tsx`) : le site officiel garde son design même reconstruit avec ces sources. Fond blanc, « stories » des commerces en haut de l'accueil (un toucher ouvre leurs derniers arrivages en plein écran), cartes produit avec l'image en grand et les infos posées dessus. Pour le passer en officiel une fois validé : retirer la condition sur `/demo-x7q4/` dans `app.tsx`.
+`sources/src/marche.css` (maquette n°3 retenue). Actif seulement si l'adresse contient `/demo-x7q4/` (classe `marche` posée dans `app.tsx`) : le site officiel garde son design même reconstruit avec ces sources. En-tête orange qui se prolonge et s'arrondit sur l'accueil, catégories en ronds, bandeau violet pour « Promos et offres du moment », cartes produit sans cadre, fond blanc. Les couleurs sont imposées par-dessus le thème de Personnalisation pendant l'essai. Pour le passer en officiel une fois validé : retirer la condition sur `/demo-x7q4/` dans `app.tsx`.
 
 ## Identité visuelle (28/11/2026)
 
