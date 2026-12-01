@@ -5,6 +5,7 @@ import { useStore } from "./store";
 import { useNav } from "./nav";
 import { norm, fmtXPF } from "./data";
 import { Modal, MerchantLogo, ProductVisual, cx } from "./ui";
+import { MyHelpCard } from "./checks";
 
 const TILE: Record<string, string> = { shop: "Ma fiche", theme: "Thème", finance: "Finances", users: "Utilisateurs", posts: "Publications", categories: "Catégories", wanted: "Recherchés", checks: "Retours magasin", fetes: "Thèmes de fêtes", reviews: "Avis" };
 
@@ -126,6 +127,7 @@ export function MePage() {
       ) : (
         <button className="me-id me-login" onClick={() => openAuth()}><span className="me-av"><LogIn size={18} /></span><div><strong>Se connecter ou créer un compte</strong><span className="muted small">Gratuit. Vos alertes et favoris vous suivent sur tous vos appareils.</span></div><ChevronRight size={18} /></button>
       )}
+      {s.me && <MyHelpCard />}
       <div className="me-list">
         {rows.map((r) => (
           <button key={r.l} className="me-row" onClick={r.run}>

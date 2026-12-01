@@ -13,6 +13,7 @@ import { dealState, dealBadge, dealWhen, isRestoProduct } from "./deals";
 import { Scope, SCOPES, suggest, brandsOf, inStock, recentSearches, pushRecent, clearRecent, highlight, recentViews, clearViews } from "./finder";
 import { useDemo } from "./demo";
 import { HowBand } from "./how";
+import { WelcomeSheet, welcomeDone, ForYou, HomeSkeleton } from "./welcome";
 import { useHScroll, HArrows } from "./hscroll";
 import { Btn, ProductVisual, MerchantLogo, SectionHead, cx } from "./ui";
 
@@ -185,7 +186,16 @@ export function Home() {
     const fromCat = brands.slice(0, 4).map((b) => b.name);
     return Array.from(new Set([...recentSearches(), ...top, ...fromCat, ...IDEAS].map((x) => x.trim()).filter(Boolean))).slice(0, 8);
   }, [s.searchLog, brands]);
-  const emptyCatalog = cat.length === 0;
+  // Premier chargement sans catalogue gardé sur l'appareil : cartes fantômes au lieu de « Lancement en cours »
+  const loading = !s.ready && !s.cached && cat.length === 0 && !demo.on;
+  const emptyCatalog = cat.length === 0 && !loading;
+  // Premier lancement : 2 questions (commune, centres d'intérêt), une seule fois par appareil
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => {
+    if (!s.ready || demo.on || welcomeDone() || s.profile.commune || s.profile.interests.length) return;
+    const t = setTimeout(() => setWelcome(true), 900);
+    return () => clearTimeout(t);
+  }, [s.ready, demo.on]);
   const [viewIds, setViewIds] = useState<string[]>(recentViews);
   const viewed = useMemo(() => viewIds.map((id) => cat.find((p) => p.id === id)).filter(Boolean).slice(0, 10) as Product[], [viewIds, cat]);
   // Mises en avant : publications sponsorisées (forfait Premium) et « À la une » (admin), ordre mélangé à chaque visite
@@ -231,7 +241,10 @@ export function Home() {
         </div>
       </section>
 
-      {!emptyCatalog && <HowBand />}
+      {!emptyCatalog && !loading && <HowBand />}
+      {loading && <HomeSkeleton />}
+      {!loading && <ForYou onEdit={() => setWelcome(true)} />}
+      <WelcomeSheet open={welcome} onClose={() => setWelcome(false)} />
 
       {emptyCatalog && (
         <section className="sec launch">

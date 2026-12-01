@@ -2077,3 +2077,43 @@ html[data-fete="rentree"] body { background-position: 0 6px; }
 @media (max-width: 480px) { .shead h2 { font-size: 20px; } }
 /* Flèche grisée des rails : invisible tant qu'on ne survole pas */
 .harrows-rail button:disabled { opacity: 0 !important; pointer-events: none; }
+
+/* ---------- Accueil plus personnel (01/12/2026, welcome.tsx) ---------- */
+/* Premier lancement en 2 questions */
+.welcome { display: flex; flex-direction: column; gap: 6px; }
+.welcome-steps { display: flex; gap: 6px; margin-bottom: 6px; }
+.welcome-steps i { flex: 1; height: 4px; border-radius: 4px; background: var(--line); transition: background .3s; }
+.welcome-steps i.is-on { background: var(--accent); }
+.welcome-q { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; margin: 4px 0 0; }
+.welcome-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+@media (min-width: 560px) { .welcome-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.welcome-opt { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 10px; border-radius: var(--r); border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; font-size: 14px; transition: transform .15s, border-color .15s, background .15s; }
+.welcome-opt:hover { border-color: var(--line-2); }
+.welcome-opt:active { transform: scale(.97); }
+.welcome-opt.is-on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); animation: pop .25s ease; }
+.welcome-opt.is-wide { grid-column: 1 / -1; }
+.welcome-cats { margin-top: 10px; }
+.welcome-cats .chip { min-height: 40px; font-size: 14px; }
+.welcome-cats .chip.is-active { animation: pop .25s ease; }
+.welcome-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.welcome-foot:has(> .link:only-child) { justify-content: center; }
+
+/* Rangée « Nouveau depuis votre dernière visite » / « Pour vous » */
+.foryou-t { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.foryou-n { font-style: normal; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-fg); animation: foryouIn .5s cubic-bezier(.3, 1.6, .5, 1) both .2s; }
+@keyframes foryouIn { from { transform: scale(.4); opacity: 0; } }
+
+/* Cartes fantômes pendant le premier chargement */
+.sk { background: linear-gradient(90deg, var(--soft) 0%, var(--surface-2) 50%, var(--soft) 100%); background-size: 200% 100%; animation: skShine 1.3s ease-in-out infinite; border-radius: 6px; }
+@keyframes skShine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.sk-card { cursor: default; pointer-events: none; }
+.sk-media { aspect-ratio: 4 / 3; margin: 6px 6px 0; border-radius: calc(13px * var(--rs)); }
+.sk-line { height: 11px; margin: 7px 0; }
+.sk-title { height: 22px; width: 220px; max-width: 60%; margin-bottom: 14px; }
+.sk-rail { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .sk, .foryou-n, .welcome-opt.is-on, .welcome-cats .chip.is-active { animation: none; } }
+
+/* Page « Moi » : mes retours en magasin du mois */
+.myhelp { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 14px 0 0; border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.myhelp > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.myhelp-n { flex: none; display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 8px; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font-family: var(--f-display); font-weight: 800; font-size: 21px; animation: foryouIn .5s cubic-bezier(.3, 1.6, .5, 1) both; }

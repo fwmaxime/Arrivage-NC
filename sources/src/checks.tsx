@@ -44,6 +44,15 @@ export const checksApi = {
     if (error) { console.warn("checks", error.message); return isMissing(error) ? null : []; }
     return data as Check[];
   },
+  // Mes retours du mois en cours (heure de Nouméa) : combien envoyés, combien pris en compte par le commerçant
+  async mine(userId: string): Promise<{ n: number; done: number } | null> {
+    if (!sb) return null;
+    const nc = new Date(Date.now() + 11 * 36e5);
+    const from = new Date(Date.UTC(nc.getUTCFullYear(), nc.getUTCMonth(), 1) - 11 * 36e5).toISOString();
+    const { data, error } = await sb.from("product_checks").select("status").eq("user_id", userId).gte("created_at", from).limit(1000);
+    if (error) return null;
+    return { n: data.length, done: data.filter((x: any) => x.status === "done").length };
+  },
   async done(pid: string, kinds: CheckKind[]) {
     if (!sb) return;
     const { error } = await sb.from("product_checks").update({ status: "done" }).eq("product_id", pid).eq("status", "open").in("kind", kinds);
@@ -51,6 +60,24 @@ export const checksApi = {
     window.dispatchEvent(new Event(EV));
   },
 };
+
+// ---------- Page « Moi » : ce que mes retours ont apporté ----------
+export function MyHelpCard() {
+  const { s } = useStore();
+  const demo = useDemo();
+  const [r, setR] = useState<{ n: number; done: number } | null>(null);
+  useEffect(() => { setR(null); if (s.me && !demo.on) checksApi.mine(s.me.id).then(setR); }, [s.me?.id, demo.on]);
+  if (!r || !r.n) return null;
+  return (
+    <div className="myhelp" role="status">
+      <span className="myhelp-n">{r.n}</span>
+      <div>
+        <strong>{r.n > 1 ? `retours en magasin ce mois-ci` : `retour en magasin ce mois-ci`}</strong>
+        <span className="muted small">{r.done ? `${r.done > 1 ? `${r.done} ont permis` : "1 a permis"} à un commerçant de mettre son annonce à jour. ` : ""}Merci, vous aidez les autres clients à ne pas se déplacer pour rien.</span>
+      </div>
+    </div>
+  );
+}
 
 // ---------- Fiche produit (client) ----------
 const OPTIONS: { k: CheckKind; l: string; sub: string; icon: any }[] = [
@@ -104,6 +131,8 @@ export function StoreCheck({ p, m }: { p: Product; m: Merchant }) {
     setSent(kind); setOpen(false);
     toast(`Merci ! ${m.name} est prévenu.`);
     checksApi.summary(p.id).then(setSm);
+    // Petit encouragement : le nombre de retours du mois
+    if (s.me) checksApi.mine(s.me.id).then((r) => { if (r && r.n > 1) setTimeout(() => toast(`C'est votre ${r.n}e retour ce mois-ci. Bravo !`), 1800); });
   };
   return (
     <div className="scheck">
