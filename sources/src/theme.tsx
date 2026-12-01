@@ -3,6 +3,9 @@ import { Palette, RotateCcw, Shuffle, Check, Sun, Moon, MonitorSmartphone, Trian
 import { NavCtx, Mode } from "./nav";
 import { Btn, cx, Logo, Segmented } from "./ui";
 
+// Nouveau design (site de test) : fond plus clair, la crème reste sur l'accueil, les étiquettes de prix et les tuiles
+const REDESIGN = () => typeof document !== "undefined" && document.documentElement.classList.contains("rd");
+
 // ---------- Modèle ----------
 export type ThemeMode = "light" | "dark" | "auto";
 export type FontId = "arrivage" | "moderne" | "editorial" | "doux" | "systeme";
@@ -91,7 +94,7 @@ export function computeVars(t: Theme, dark: boolean): Record<string, string> {
   if (!dark) {
     const c1 = contrast(B, "#FFFFFF") < 2.2 ? mix(B, "#000000", 0.45) : B;
     Object.assign(v, {
-      "--paper": P, "--bg": P, "--surface-2": mix(P, "#FFFFFF", 0.55), "--soft": mix(P, DARK_INK, 0.05), "--line": mix(P, DARK_INK, 0.08), "--line-2": mix(P, DARK_INK, 0.15),
+      "--paper": P, "--bg": REDESIGN() ? mix(P, "#FFFFFF", 0.6) : P, "--surface-2": mix(P, "#FFFFFF", 0.55), "--soft": mix(P, DARK_INK, 0.05), "--line": mix(P, DARK_INK, 0.08), "--line-2": mix(P, DARK_INK, 0.15),
       "--primary": B, "--primary-fg": greenFg, "--accent": A, "--accent-ink": contrast(A, P) >= 4.5 ? A : textShade(A, P), "--accent-fg": onColor(A) === LIGHT_INK ? "#FFFFFF" : DARK_INK,
       "--side": B, "--side-fg": mix(greenFg, B, 0.14), "--side-strong": greenFg === LIGHT_INK ? "#FFFFFF" : DARK_INK, "--c1": c1,
     });

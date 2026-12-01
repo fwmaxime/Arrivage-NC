@@ -107,6 +107,10 @@ Ordre à respecter. Chaque script peut être relancé sans risque. **Après tout
 - **Outil Excel** : `assets/xlsx-0.18.5.min.js` n'est chargé que sur la page Import (il n'est plus dans la page du site).
 - **Comptes employés** : Pro > Équipe (forfait Premium) > Inviter un membre. On envoie le lien et le code à l'employé, qui se connecte avec son propre compte sur `#/rejoindre-equipe`.
 
+## Nouveau design du site de test (01/12/2026)
+
+`sources/src/redesign.css`, ajouté au build par `build.sh`. Il ne s'applique que si l'adresse contient `/demo-x7q4/` (classe `rd` posée sur la page dans `app.tsx`) : le site officiel garde l'ancien design même s'il est reconstruit avec ces sources. En-tête, accueil, barre du bas et pied de page en marine, fond plus clair, cartes produit sans cadre, prix en étiquette, titres plus marqués, plus de petites capitales. Les couleurs, le logo, les polices et les thèmes de Personnalisation restent les mêmes. Pour le passer sur le site officiel une fois validé : retirer la condition sur `/demo-x7q4/` dans `app.tsx`, puis faire la mise à jour habituelle.
+
 ## Identité visuelle (28/11/2026)
 
 Couleurs : marine `#0C253F`, crème `#FCF0DC`, orange `#FF7A1F`. Titres en Inter Tight, texte en Inter. Le logo « arrivage. » est vectorisé dans `sources/src/brand.ts` (aucune police à charger) ; les icônes et écrans de lancement de l'appli se régénèrent avec `node sources/pwa/make-icons.js`. Texte orange sur fond clair : utiliser `var(--accent-ink)` (orange foncé lisible), les boutons orange ont un texte marine. L'ancien thème vert reste disponible dans Personnalisation (« Vert d'origine »).

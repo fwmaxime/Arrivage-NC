@@ -36,6 +36,9 @@ import { useStandby, StandbyPage, StandbySplash, StandbyAdminBar } from "./stand
 import { useFete, useApplyFete, FetePreviewBar, AdminFetesPage } from "./fetes";
 import { AdminIdeasPage } from "./idees";
 
+// Nouveau design (redesign.css) : seulement sur le site de test. Le site officiel garde l'ancien tant qu'on ne l'a pas validé.
+if (/\/demo-x7q4\//.test(location.pathname)) document.documentElement.classList.add("rd");
+
 const UI_KEY = "arrivage-ui-v2";
 // Nettoie les données du prototype (anciennes clés)
 try { localStorage.removeItem("arrivage-v1-ui"); localStorage.removeItem("arrivage-v1-state"); } catch {}
