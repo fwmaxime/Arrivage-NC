@@ -1,0 +1,128 @@
+/* ======================================================================
+   Design « Le quai » (site de test, 01/12/2026). Classe « quai » sur <html>, posée par app.tsx.
+   L'idée : ARRIVAGE, c'est ce qui débarque. L'accueil devient un quai de port :
+   tableau des arrivées à lettres basculantes, bord de quai jaune et noir,
+   produits en bordereaux d'expédition, rubriques et catégories aux couleurs des conteneurs.
+   ====================================================================== */
+html.quai {
+  --green: #0B1622 !important; --green-fg: #F2EEE6 !important; --green-fg-2: #AEB7C2 !important;
+  --bg: #ECEEEA !important; --surface: #FFFFFF !important; --surface-2: #F6F7F4 !important; --soft: #E1E4DE !important; --line: #D6DAD3 !important; --line-2: #BEC4BB !important;
+  --fg: #0B1622 !important; --muted: #5B6672 !important; --primary: #0B1622 !important; --primary-fg: #F2EEE6 !important;
+  --accent: #FF7A1F !important; --accent-fg: #0B1622 !important; --accent-ink: #B04A00 !important; --orange: #FF7A1F !important; --orange-fg: #0B1622 !important;
+  --neg: #C8442F !important; --paper: #FFD23F !important; --rs: .55 !important;
+  --f-display: "Archivo", "Inter Tight", "Inter", sans-serif !important;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --sodium: #FFD23F; --c-red: #C8442F; --c-blue: #2B5C9E; --c-green: #2F7A55; --c-ochre: #D9862B; --c-grey: #44515E;
+  color-scheme: light !important;
+}
+.quai h1, .quai h2, .quai h3 { font-variation-settings: "wdth" 80; }
+
+/* ---------- Accueil : le quai ---------- */
+.quai .finder { border-bottom: 12px solid transparent; border-image: repeating-linear-gradient(-45deg, var(--sodium) 0 16px, #0B1622 16px 32px) 12; }
+.quai .finder-glow { background: radial-gradient(50% 80% at 100% 0%, rgba(255, 210, 63, .10), transparent 70%); }
+.quai .finder h1 { font-weight: 900; text-transform: uppercase; font-variation-settings: "wdth" 68; font-size: clamp(44px, 7.4vw, 104px); line-height: .86; letter-spacing: -0.01em; max-width: 10ch; }
+.quai .finder-sub { color: var(--green-fg-2); }
+.quai .ss-scopes button.is-on { background: var(--sodium); color: #0B1622; }
+.quai .ss-big .ss-bar { border-radius: 6px; }
+.quai .ss-go { border-radius: 4px; }
+.quai .qchip { border-radius: 4px; background: transparent; border-color: rgba(242, 238, 230, .28); }
+.quai .qchip span { border-radius: 3px; font-family: var(--mono); background: var(--sodium); color: #0B1622; }
+.quai .spot-card { border-radius: 4px; }
+@media (min-width: 1100px) {
+  .quai .finder-in { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); column-gap: 48px; row-gap: 14px; align-items: start; }
+  .quai .finder-in > h1 { grid-column: 1; grid-row: 1; }
+  .quai .finder-in > .finder-sub { grid-column: 1; grid-row: 2; }
+  .quai .finder-in > .ss { grid-column: 1; grid-row: 3; }
+  .quai .finder-in > .board { grid-column: 2; grid-row: 1 / span 3; }
+  .quai .finder-in > .spot, .quai .finder-in > .finder-quick, .quai .finder-in > .finder-ideas { grid-column: 1 / -1; }
+}
+
+/* ---------- Tableau des arrivées ---------- */
+.board { align-self: stretch; width: 100%; min-width: 0; background: #070F18; border-radius: 10px; padding: 16px 16px 10px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 24px 60px -28px rgba(0, 0, 0, .8); color: var(--sodium); text-align: left; }
+.board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.board-title { font-family: var(--f-display); font-variation-settings: "wdth" 68; font-weight: 900; font-size: 28px; text-transform: uppercase; color: #F2EEE6; letter-spacing: .01em; }
+.board-live { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: #AEB7C2; }
+.board-live i { width: 8px; height: 8px; border-radius: 50%; background: #3DDC84; box-shadow: 0 0 0 0 rgba(61, 220, 132, .6); animation: board-live 2s infinite; }
+@keyframes board-live { 70% { box-shadow: 0 0 0 7px rgba(61, 220, 132, 0); } 100% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0); } }
+.board-cols, .board-rows button { display: grid; grid-template-columns: 70px minmax(0, 1fr) 104px 108px 84px; column-gap: 10px; align-items: center; }
+.board-cols { font-size: 11px; color: #6F7C8A; padding: 0 6px 6px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.board-rows { list-style: none; margin: 0; padding: 0; }
+.board-rows li + li { border-top: 1px solid rgba(255, 255, 255, .06); }
+.board-rows button { width: 100%; padding: 8px 6px; text-align: left; color: inherit; border-radius: 4px; }
+.board-rows button:hover { background: rgba(255, 255, 255, .05); }
+.board-rows button:focus-visible { outline: 2px solid var(--sodium); outline-offset: 1px; }
+.board-name { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.board-name small { font-size: 11.5px; color: #8793A0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.board-state { justify-self: start; font-size: 11.5px; font-weight: 700; padding: 3px 7px; border-radius: 3px; white-space: nowrap; }
+.board-state.is-dock { background: #3DDC84; color: #062113; }
+.board-state.is-sea { background: #5AA9FF; color: #04203F; }
+.board-state.is-back { background: #F2EEE6; color: #0B1622; }
+.board-state.is-few { background: #FF7A1F; color: #0B1622; }
+.flaps { display: flex; gap: 1px; overflow: hidden; min-width: 0; perspective: 300px; }
+.flap { position: relative; flex: 0 0 auto; display: inline-block; min-width: 0.82em; padding: 3px 1px 2px; text-align: center; font-family: var(--mono); font-weight: 600; font-size: 13px; line-height: 1.15; color: var(--sodium); background: linear-gradient(#1B2633 50%, #16202B 50%); border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, .6); animation: flap .45s var(--d, 0ms) both cubic-bezier(.3, 1.35, .5, 1); transform-origin: 50% 50%; }
+.flap::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, .7); }
+@keyframes flap { from { transform: rotateX(-95deg); opacity: .15; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .flap, .board-live i { animation: none; } }
+@media (max-width: 760px) {
+  .board { padding: 12px 10px 6px; margin-top: 6px; }
+  .board-cols { display: none; }
+  .board-rows button { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "w s" "n p"; row-gap: 6px; padding: 9px 4px; }
+  .board-when { grid-area: w; }
+  .board-name { grid-area: n; }
+  .board-price { grid-area: p; justify-self: end; align-self: start; }
+  .board-state { grid-area: s; justify-self: end; }
+  .board-rows .board-shop { display: none; }
+  .flap { font-size: 11.5px; min-width: .9em; }
+  .board-title { font-size: 24px; }
+}
+
+/* ---------- Rubriques : plaques de conteneur ---------- */
+.quai .sec > .shead { position: relative; padding-top: 18px; --ct: var(--c-red); }
+.quai .sec:nth-of-type(4n+2) > .shead { --ct: var(--c-blue); }
+.quai .sec:nth-of-type(4n+3) > .shead { --ct: var(--c-green); }
+.quai .sec:nth-of-type(4n) > .shead { --ct: var(--c-ochre); }
+.quai .sec > .shead::before { content: ""; position: absolute; top: 0; left: 0; width: 72px; height: 8px; border-radius: 1px; background: repeating-linear-gradient(90deg, var(--ct) 0 6px, color-mix(in srgb, var(--ct) 70%, #000) 6px 8px); }
+.quai .shead h2 { font-weight: 900; text-transform: uppercase; font-variation-settings: "wdth" 70; font-size: clamp(26px, 3.2vw, 42px); letter-spacing: 0; line-height: .95; }
+.quai .shead .link { color: var(--fg); text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 2px; }
+
+/* ---------- Produits : bordereaux d'expédition ---------- */
+.quai .pcard { background: #fff; border-radius: 4px; box-shadow: 0 1px 0 rgba(11, 22, 34, .06), 0 14px 26px -20px rgba(11, 22, 34, .55); }
+.quai .pcard-media .pv { border-radius: 4px 4px 0 0; }
+.quai .pcard-body { position: relative; padding: 12px 14px 14px; border-top: 2px dashed var(--line-2); }
+.quai .pcard-body::before, .quai .pcard-body::after { content: ""; position: absolute; top: -8px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); }
+.quai .pcard-body::before { left: -7px; } .quai .pcard-body::after { right: -7px; }
+.quai .pcard-cat { font-family: var(--mono); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.quai .pcard-name { font-variation-settings: "wdth" 85; font-size: 17px; font-weight: 800; letter-spacing: 0; }
+.quai .pcard-foot .price, .quai .pinfo-price .price { clip-path: none; background: none; padding: 0; color: var(--fg); font-family: var(--mono); font-weight: 700; letter-spacing: -0.02em; }
+.quai .pcard-foot .price::before, .quai .pinfo-price .price::before { display: none; }
+.quai .pcard-foot .price.price-deal, .quai .pinfo-price .price.price-deal { background: none; color: var(--neg); }
+.quai .pinfo-price .price:not(.price-deal) { background: none; color: var(--fg); }
+.quai .pcard-top .pill:not(.deal-pill) { background: rgba(255, 255, 255, .94); border: 2px solid currentColor; border-radius: 3px; font-family: var(--mono); text-transform: uppercase; letter-spacing: .02em; transform: rotate(-3deg); }
+.quai .fav-overlay { border-radius: 4px; }
+.quai .pcard:hover .pcard-media .pv { filter: saturate(1.15); }
+@media (max-width: 760px) { .quai .pcard-body { padding: 10px 10px 12px; } .quai .pcard-name { font-size: 15px; } .quai .pcard-top .pill:not(.deal-pill) { font-size: 9.5px; } }
+
+/* ---------- Catégories : une pile de conteneurs ---------- */
+.quai .cats2 { gap: 10px; }
+.quai .cat2.has-art { --ct: var(--c-red); color: #fff; padding: 14px 6px 12px; border-radius: 3px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 7px, rgba(0, 0, 0, .09) 7px 11px), var(--ct); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .12); }
+.quai .cat2.has-art:nth-child(5n+2) { --ct: var(--c-blue); }
+.quai .cat2.has-art:nth-child(5n+3) { --ct: var(--c-green); }
+.quai .cat2.has-art:nth-child(5n+4) { --ct: var(--c-ochre); }
+.quai .cat2.has-art:nth-child(5n) { --ct: var(--c-grey); }
+.quai .cat2.has-art:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .12), 0 10px 0 -4px rgba(11, 22, 34, .25); }
+.quai .cat2-stage { background: transparent !important; border: 0 !important; }
+.quai .cat2.has-art .cat2-l { font-variation-settings: "wdth" 75; text-transform: uppercase; font-weight: 800; letter-spacing: .02em; }
+.quai .cat2.has-art .cat2-n { color: rgba(255, 255, 255, .8); font-family: var(--mono); font-size: 11px; }
+@media (max-width: 700px) { .quai .cat2.has-art { padding: 8px 2px 8px; } .quai .cat2.has-art .cat2-l { font-size: 11px; } .quai .cat2.has-art .cat2-n { display: none; } }
+
+/* ---------- Le reste du site ---------- */
+.quai .brand2, .quai .soon, .quai .mcard, .quai .how-band, .quai .launch, .quai .me-row, .quai .me-id, .quai .seller, .quai .store-card { border-radius: 6px; }
+.quai .soon-date { background: #0B1622; color: var(--sodium); font-family: var(--mono); }
+.quai .soon-date span { color: var(--sodium); }
+.quai .pinfo-title { text-transform: uppercase; font-weight: 900; font-variation-settings: "wdth" 72; letter-spacing: 0; line-height: .95; }
+.quai .pinfo-price .price { font-size: 34px; }
+.quai .facts dt { font-family: var(--mono); font-size: 11px; text-transform: uppercase; }
+.quai .bn-fab { border-radius: 10px; }
+.quai .page-title { text-transform: uppercase; font-variation-settings: "wdth" 72; font-weight: 900; }
+/* Téléphone : tableau plus court (4 arrivés + 2 en mer) */
+@media (max-width: 760px) { .board-rows li:nth-child(5), .board-rows li:nth-child(6) { display: none; } }
