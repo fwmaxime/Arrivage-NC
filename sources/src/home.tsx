@@ -275,7 +275,7 @@ export function Home() {
       )}
 
       {deals.length > 0 && (
-        <section className="sec">
+        <section className="sec sec-promos">
           <SectionHead title="Promos et offres du moment" sub="Promotions flash des commerces, aux dates indiquées" action={<button className="link" onClick={() => go("explore", { promo: 1 })}>Toutes les promos <ChevronRight size={15} /></button>} />
           <Rail>{deals.map((p) => <ProductCard key={p.id} p={p} />)}</Rail>
         </section>
