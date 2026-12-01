@@ -15,6 +15,14 @@ Mettre à jour le site officiel après un build : `bash sources/build.sh "$PWD/d
 - `sources/` : le code source du prototype (React + TypeScript, assemblé avec esbuild via `build.sh`).
 - `CNAME` : domaine personnalisé, à ne pas supprimer.
 
+## Version « Premium » (test, 02/12/2026)
+
+`https://arrivagenc.com/demo-x7q4/premium/` (ajouter `?demo=1` pour les exemples) : la même application avec un design plus haut de gamme. Titres en serif éditoriale (Fraunces), plus d'air entre les sections, cartes sans bordure avec ombres douces, bloc de recherche avec lumière, houle et grain, boutons orange en relief, barre du bas en verre dépoli et animations d'entrée douces. Clair et sombre.
+
+- Le design tient dans un seul fichier, `sources/src/premium.css`, ajouté après `styles.css`. Aucun changement de code React ni de Supabase.
+- Régénérer après chaque build du site de test : `bash sources/premium.sh` (lit `demo-x7q4/index.html` et écrit `demo-x7q4/premium/`, sans `npm install`).
+- Pour l'adopter sur le site officiel : ajouter `premium.css` à la suite de `styles.css` dans `build.sh` (et la police Fraunces dans le lien Google Fonts), puis la commande habituelle de mise à jour.
+
 ## Remettre le prototype en ligne
 
 ```sh
