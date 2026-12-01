@@ -37,7 +37,28 @@ import { useFete, useApplyFete, FetePreviewBar, AdminFetesPage } from "./fetes";
 import { AdminIdeasPage } from "./idees";
 
 // Nouveau design (redesign.css) : seulement sur le site de test. Le site officiel garde l'ancien tant qu'on ne l'a pas validé.
-if (/\/demo-x7q4\//.test(location.pathname)) document.documentElement.classList.add("rd");
+if (/\/demo-x7q4\//.test(location.pathname)) {
+  document.documentElement.classList.add("rd");
+  // Aperçu des 3 styles à choisir (styles-apercu.css) : ?style=a, b ou c, gardé sur l'appareil ; ?style=0 revient au design de base
+  const STYLE_FONTS: Record<string, string> = {
+    a: "family=Bricolage+Grotesque:opsz,wght@12..96,600..800",
+    b: "family=Archivo:wdth,wght@62..125,400..900",
+    c: "family=Unbounded:wght@500..800&family=Manrope:wght@400..800",
+  };
+  let st = "";
+  try {
+    const q = new URLSearchParams(location.search).get("style");
+    if (q != null) localStorage.setItem("arrivage-style-apercu", q);
+    st = localStorage.getItem("arrivage-style-apercu") || "";
+  } catch {}
+  if (STYLE_FONTS[st]) {
+    document.documentElement.classList.add("st-" + st);
+    const l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?" + STYLE_FONTS[st] + "&display=swap";
+    document.head.appendChild(l);
+  }
+}
 
 const UI_KEY = "arrivage-ui-v2";
 // Nettoie les données du prototype (anciennes clés)
