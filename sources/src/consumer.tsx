@@ -12,6 +12,7 @@ import { RatingBadge, ReviewsBlock } from "./reviews";
 import { AccountSection } from "./auth";
 import { WantedButton, WantedPrompt, MyWanted } from "./wanted";
 import { StoreCheck } from "./checks";
+import { SkeletonGrid } from "./welcome";
 import { dealState, dealVisible, dealBadge, dealTitle, dealKindShort, dealWhen, dealPeriod, isRestoProduct, pctOff } from "./deals";
 import { pushView } from "./finder";
 import { Btn, IconBtn, StatusPill, Chip, ProductVisual, MerchantLogo, MerchantCover, Modal, Empty, SectionHead, Segmented, Field, DemoTag, cx } from "./ui";
@@ -341,7 +342,7 @@ export function Explore({ params }: any) {
           {fix && results.length > 0 && <div className="search-fix"><Sparkles size={16} /><span>Résultats pour « <b>{fix}</b> ». Vous avez tapé « {q.trim()} ».</span></div>}
           {results.length ? (
             <><div className="grid grid-explore">{results.map((p) => <ProductCard key={p.id} p={p} />)}</div>{hasQ && <WantedPrompt q={q} category={f.cats[0] || ""} />}</>
-          ) : (
+          ) : !s.ready && !s.cached && !cat.length ? <SkeletonGrid /> : (
             <Empty icon={Search} title="Aucun produit ne correspond" body={q ? `Personne ne propose « ${q} » avec ces critères pour le moment. Signalez-le : les commerçants verront qu'il est recherché.` : "Essayez d'élargir vos filtres."}
               action={<div className="row-center">{q ? <><WantedButton query={q} category={f.cats[0] || ""} /><Btn variant="outline" icon={BellRing} onClick={() => go("alerts", { create: { query: q, category: f.cats[0] || "" } })}>Créer une alerte</Btn></> : <Btn variant="outline" icon={RotateCcw} onClick={reset}>Réinitialiser</Btn>}</div>} />
           )}
